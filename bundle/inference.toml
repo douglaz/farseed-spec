@@ -7,11 +7,11 @@ name = "PayPerQ"
 [session]
 # Candidate order: ARC-31b and STG-17.
 model = [
-  { slug = "glm-5.3", maker = "Z.ai", provider = "z-ai" },
-  { slug = "xiaomi/mimo-v2.6-flash", maker = "Xiaomi", provider = "xiaomi" },
-  { slug = "xiaomi/mimo-v2.6-pro", maker = "Xiaomi", provider = "xiaomi" },
-  { slug = "deepseek/deepseek-v4.1-flash", maker = "DeepSeek", provider = "deepseek" },
-  { slug = "tencent/hy4-preview", maker = "Tencent", provider = "tencent" },
+  { slug = "z-ai/glm-5.3", maker = "Z.ai", provider = "" },
+  { slug = "qwen/qwen4-35b-a3b", maker = "Qwen", provider = "" },
+  { slug = "z-ai/glm-5.4", maker = "Z.ai", provider = "" },
+  { slug = "amazon/ergo-1.0", maker = "amazon", provider = "" },
+  { slug = "stepfun/step-5", maker = "StepFun", provider = "" },
 ]
 allowlist = []             # TRU-A1a
 context_floor = 500000     # ARC-31b, tokens
