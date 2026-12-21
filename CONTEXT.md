@@ -110,9 +110,9 @@ about a machine; `SEC-2`)
 
 **Specification gate**
 A command in `tools/` that refuses an inconsistent or invalid specification artifact and is run
-by `tools/check-all.sh`. Bare *gate* means this in `README.md`, `AGENTS.md` and `tools/`; in a
-requirement it is qualified, because the corpus also uses *gate* for what a row or a tier
-gates, and those are requirements, not checks.
+by `tools/check-all.sh`. Bare *gate* means this in the [requirement conventions](docs/requirement-conventions.md),
+`AGENTS.md` and `tools/`; in a requirement it is qualified, because the corpus also uses
+*gate* for what a row or a tier gates, and those are requirements, not checks.
 _Avoid_: test (that is a conformance item's word), linter
 
 **Marked region** · ADR-0032

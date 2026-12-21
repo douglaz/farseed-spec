@@ -2,8 +2,8 @@
 
 Specification only. `tools/` holds the gates that check it and, under `tools/formal/`, the
 formal companion (ADR-0032); `.github/workflows/` runs the same scripts. Nothing that implements
-the harness belongs here — that is `douglaz/tau-web-rust`, which pins this repository as its
-`spec/` submodule (ADR-0031).
+the harness belongs here — that is [`douglaz/farseed`](https://github.com/douglaz/farseed),
+which pins this repository as its `spec/` submodule (ADR-0031).
 
 ## Gates
 
@@ -73,7 +73,7 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the root. See `docs/agents/domai
 
 ## Conventions with a home already
 
-- Identifiers, pointers, withdrawn ids → `README.md`, *Requirement conventions*.
+- Identifiers, pointers, withdrawn ids → [Requirement conventions](docs/requirement-conventions.md).
 - Vocabulary, overloaded and banned words → `CONTEXT.md`.
 - Decisions and what was rejected to reach them → `docs/adr/`.
 - What an implementation must demonstrate → `07-conformance.md`.

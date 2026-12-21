@@ -1589,10 +1589,12 @@ control "identifiers: a duplicate definition" "$IDS" \
   "DUPES" "ARC-1"
 
 # A synthetic lettered family isolates the gap from the corpus's citations.
-# Its complete sequence must pass; leaving its middle number undefined must
-# produce only the gap finding, even when real requirements gain new citations.
-passes "identifiers: a complete synthetic sequence" "$IDS" \
-  "printf '\n**STA-Z1** First synthetic requirement.\n**STA-Z2** Middle synthetic requirement.\n**STA-Z3** Last synthetic requirement.\n' >> 03-state-and-recovery.md"
+# A gap registered in the withdrawn table must pass. The same sequence with no
+# registered withdrawal must produce only the gap finding.
+passes "identifiers: a gap listed as withdrawn" "$IDS" \
+  "printf '\n**STA-Z1** First synthetic requirement.\n**STA-Z3** Last synthetic requirement.\n' >> 03-state-and-recovery.md &&
+   awk '/^\\| \`STG-8\` \\|/ {print \"| \`STA-Z2\` | Middle synthetic requirement | Synthetic withdrawal |\"} {print}' docs/requirement-conventions.md > conventions.tmp &&
+   mv conventions.tmp docs/requirement-conventions.md"
 
 control "identifiers: an unlisted gap" "$IDS" \
   "printf '\n**STA-Z1** First synthetic requirement.\n**STA-Z3** Last synthetic requirement.\n' >> 03-state-and-recovery.md" \
@@ -1613,6 +1615,14 @@ control "identifiers: two ADR files under one number" "$IDS" \
 control "identifiers: a withdrawn identifier defined again" "$IDS" \
   "printf '\n**STG-8** A withdrawn identifier defined again.\n' >> 06-first-stage.md" \
   "WITHDRAWN BUT DEFINED" "STG-8"
+
+control "identifiers: a withdrawn identifier defined in the conventions" "$IDS" \
+  "printf '\n**STG-8** A withdrawn identifier defined again.\n' >> docs/requirement-conventions.md" \
+  "WITHDRAWN BUT DEFINED" "STG-8"
+
+control "identifiers: a duplicate definition in the conventions" "$IDS" \
+  "printf '\n**ARC-1** A second definition of an identifier already defined.\n' >> docs/requirement-conventions.md" \
+  "DUPES" 'ARC-1.*01-architecture\.md.*docs/requirement-conventions\.md'
 
 control "identifiers: a pointer to nothing" "$IDS" \
   "sed -i 's/^\*\*ARC-23\*\* Members MUST/**gone ARC-23** Members MUST/' docs/tenants/btc-policy/profile.md && grep -q '^\*\*gone ARC-23\*\*' docs/tenants/btc-policy/profile.md" \
