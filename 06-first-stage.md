@@ -281,10 +281,10 @@ rather than narrowed it. The SSH client is no longer a bet: a deployed Rust impl
 exists on the same target, with the same UI and build stack this design specifies, and its
 configuration is published
 ([ADR-0024](./docs/adr/0024-the-ssh-client-is-rust-following-a-known-good-configuration.md)).
-The unknown was Robot's rescue response (`OPN-6`); the September 8 rehearsal closed it.
-Harness construction can now start. Delivering on the LNVPS path requires what `STG-21` lists
-and the integrated acceptance checks in `07-conformance.md`. A successful installation
-rehearsal admits no path and no capability.
+The September 8 rehearsal resolved the question about Robot's rescue response (`OPN-6`)
+and cleared the way for harness construction. Delivering on the LNVPS path requires what
+`STG-21` lists and the integrated acceptance checks in `07-conformance.md`. A successful
+installation rehearsal admits no path and no capability.
 
 ## Why the install runs from inside rescue
 

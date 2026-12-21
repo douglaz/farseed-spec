@@ -1589,10 +1589,12 @@ control "identifiers: a duplicate definition" "$IDS" \
   "DUPES" "ARC-1"
 
 # A synthetic lettered family isolates the gap from the corpus's citations.
-# Its complete sequence must pass; leaving its middle number undefined must
-# produce only the gap finding, even when real requirements gain new citations.
-passes "identifiers: a complete synthetic sequence" "$IDS" \
-  "printf '\n**STA-Z1** First synthetic requirement.\n**STA-Z2** Middle synthetic requirement.\n**STA-Z3** Last synthetic requirement.\n' >> 03-state-and-recovery.md"
+# A gap registered in the withdrawn table must pass. The same sequence with no
+# registered withdrawal must produce only the gap finding.
+passes "identifiers: a gap listed as withdrawn" "$IDS" \
+  "printf '\n**STA-Z1** First synthetic requirement.\n**STA-Z3** Last synthetic requirement.\n' >> 03-state-and-recovery.md &&
+   awk '/^\\| \`STG-8\` \\|/ {print \"| \`STA-Z2\` | Middle synthetic requirement | Synthetic withdrawal |\"} {print}' docs/requirement-conventions.md > conventions.tmp &&
+   mv conventions.tmp docs/requirement-conventions.md"
 
 control "identifiers: an unlisted gap" "$IDS" \
   "printf '\n**STA-Z1** First synthetic requirement.\n**STA-Z3** Last synthetic requirement.\n' >> 03-state-and-recovery.md" \

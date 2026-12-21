@@ -254,10 +254,15 @@ installed by its own installer (`STG-21`). Its paid HTTP probe (`OPN-24`'s phase
 replaced as the owner's scenario — one machine on a dedicated server, over the full channel — was rehearsed
 **by hand, once**, on a
 disposable server on September 8, 2026: both pinned SSH hops closed, and the install brief was
-written from the transcript. It is now the construction test bed. Separately, the browser SSH
-client and the pinned TLS client ran on a physical Android phone. Harness construction can
-start; `STG-21`'s build list and the LNVPS-path conformance rows remain to be demonstrated on the
-integrated harness. Specification decisions are not passing product evidence.
+written from the transcript. The specification uses the dedicated path as the construction
+test bed. Separately, the browser SSH client and the pinned TLS client ran on a physical
+Android phone.
+
+Farseed published [`v1.0.0-rc.1`](https://github.com/douglaz/farseed/releases/tag/v1.0.0-rc.1)
+as a pre-release for testing. The [release notes](https://github.com/douglaz/farseed/blob/v1.0.0-rc.1/docs/release-notes-1.0.md)
+record lab installations and browser pairing, and list in-app rental as a preview.
+`STG-21` and the LNVPS-path rows in [the conformance checklist](07-conformance.md)
+define the evidence required for the specification's admission decision.
 
 A vendor with no adapter — where the browser can reach its API — the jump host and larger sets
 are each admitted by their own rows; tenants are in the admission group (`STG-23`) — the vault

@@ -11,11 +11,11 @@ That is the goal, not an achieved property. Several parties remain trusted, and
 list is empty.
 
 There is no harness code in this repository and there will not be: the implementation is
-`douglaz/tau-web-rust`, which pins this one by commit
+[`douglaz/farseed`](https://github.com/douglaz/farseed), which pins this one by commit
 ([ADR-0031](./docs/adr/0031-the-specification-and-the-implementation-are-separate-repositories.md)).
 `prototypes/` holds throwaway spikes and, under `spec-checks/`, the durable checks the
 implementation's CI runs; `bundle/` holds the publisher-chosen values the build compiles in.
-`tau-web` is a working name.
+Farseed was previously named tau-web.
 
 ## How to read this
 
@@ -31,6 +31,7 @@ implementation's CI runs; `bundle/` holds the publisher-chosen values the build 
 | [`07-conformance.md`](./07-conformance.md) | What an implementation must show before touching a real account (`CNF-*`) |
 | [`08-open-questions.md`](./08-open-questions.md) | Everything still unknown (`OPN-*`) |
 | [`CONTEXT.md`](./CONTEXT.md) | The domain glossary. Definitions only |
+| [Requirement conventions](docs/requirement-conventions.md) | Identifiers, pointers, withdrawals and specification checks |
 | [`docs/adr/`](./docs/adr/) | The decisions, and for most of them the alternatives rejected and why |
 | [`docs/review/`](./docs/review/) | Review records, kept as history |
 | [`docs/tenants/`](./docs/tenants/) | One profile per tenant, and the built-in ad-hoc profile a machine with no tenant runs under, on ADR-0030's schema |
@@ -86,9 +87,12 @@ anywhere the point is that nobody else can act for you.
 So: a harness that runs in the browser, provisions and operates machines the operator rents
 and controls, and makes authenticated calls on their behalf. **It works from the operator's
 goal alone** — "launch a VPS paid in Bitcoin and install Hermes on Omarchy" — with no tenant
-and no brief keyed on any of it (`ARC-11a`, `ARC-44`). **Tenants build on it**, and are
-optional: each supplies briefs that make installing its software faster and more reliable,
-presets for the facts its machines carry, and its own security requirements
+and no brief keyed on any of it (`ARC-11a`, `ARC-44`). For the LNVPS path, `STG-21` says
+"Launch a VPS paid in Bitcoin on plain Arch and install Hermes with its own installer."
+For other goals, `STG-21` says "Another operator's goal may name Omarchy".
+**Tenants build on it**, and are optional. Each supplies briefs that make installing its
+software faster and more reliable, presets for the facts its machines carry, and its own
+security requirements
 ([ADR-0016](./docs/adr/0016-the-harness-isolates-and-counts-tenants-set-thresholds.md)).
 Two are intended:
 

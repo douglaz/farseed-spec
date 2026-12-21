@@ -40,7 +40,8 @@ SUMMARY. "`STA-24` forbids the per-resource barrier" reverses `STA-24`, uses a
 summary verb and carries no quote. That stays a review problem.
 
 Scanned: the topic files and root documents, the decision records, the tenant
-profiles and `docs/design/`. Not scanned: `docs/review/` and `docs/findings/`,
+profiles, `docs/design/`, the requirement conventions and the state-machine atlas.
+Not scanned: `docs/review/` and `docs/findings/`,
 which are dated records of what a text said when they were written.
 
 Usage: check_citations.py [--write-baseline DATE REASON]
@@ -59,7 +60,7 @@ from check_ids import DEF_RE, DEFINING, ID, POINTER_RE, ROOT, files  # noqa: E40
 
 BASELINE = os.path.join(ROOT, "tools", "citation-baseline.json")
 CITING = ["*.md", "docs/adr/*.md", "docs/tenants/*/*.md", "docs/design/*.md",
-          "docs/state-machine-atlas.md"]
+          "docs/requirement-conventions.md", "docs/state-machine-atlas.md"]
 
 # Direct-speech attribution only, present tense. The existing shapes are the verb form
 # ("`STA-24` says ...") and the possessive form ("`STA-24`'s rule that ..."),

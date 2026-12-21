@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Requirement-identifier gate.
 
-Enforces README.md's "Requirement conventions" mechanically:
+Enforces docs/requirement-conventions.md mechanically:
 
   * every requirement id is defined exactly once        (duplicate ids)
   * every cited id is defined or listed as withdrawn    (dangling citations)
@@ -15,7 +15,7 @@ Enforces README.md's "Requirement conventions" mechanically:
 
 Identifiers are append-only. Deleting a requirement is permitted -- the gap in
 the sequence IS the tombstone -- so a withdrawn id may be absent, but it must be
-listed in README.md's withdrawn-identifier table, which this gate reads.
+listed in the withdrawn-identifier table, which this gate reads.
 
 Ported from provisiond-spec's tools/check_ids.py and adapted to this corpus's
 shapes: `**STA-22 Title.**`, `**TRU-E8a — title**`, `### SEC-1 — title`,
@@ -105,10 +105,10 @@ def main():
                 defined[rid] = f
 
     withdrawn = set()
-    readme = open("README.md").read()
-    idx = readme.find("### Withdrawn identifiers")
+    conventions = open("docs/requirement-conventions.md").read()
+    idx = conventions.find("## Withdrawn identifiers")
     if idx != -1:
-        withdrawn = {m.group(1) for m in WITHDRAWN_RE.finditer(readme[idx:])}
+        withdrawn = {m.group(1) for m in WITHDRAWN_RE.finditer(conventions[idx:])}
 
     cited = set()
     for f in citing:

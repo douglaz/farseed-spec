@@ -257,10 +257,11 @@ requires that evidence for its cases, including fallback and output boundaries;
 cases (e) and (f)'s A/B assertions wait for the untyped-scope, jump-host and sets-above-one row
 of the applicability table.
 
-**OPN-15 — Reproducible builds and the watchdogs that would make them mean something.** Neither
-exists. Until they do, the bundle's integrity rests on trusting the host outright, and `TRU-A1`
-is unmitigated. *Closes when:* builds are reproducible **and** at least one independent party
-is checking.
+**OPN-15 — Reproducible builds and the watchdogs that would make them mean something.**
+The [release notes for `v1.0.0-rc.1`](https://github.com/douglaz/farseed/blob/v1.0.0-rc.1/docs/release-notes-1.0.md)
+record two byte-identical builds on one machine. Until both conditions below hold, the
+bundle's integrity rests on trusting the host outright, and `TRU-A1` is unmitigated.
+*Closes when:* builds are reproducible **and** at least one independent party is checking.
 
 **OPN-17 — Where a wallet could live, if it is ever built.** Paying for machines and services
 from inside the harness is an intended capability, and `SEC-13` collides with it. The three live
