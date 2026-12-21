@@ -1616,6 +1616,14 @@ control "identifiers: a withdrawn identifier defined again" "$IDS" \
   "printf '\n**STG-8** A withdrawn identifier defined again.\n' >> 06-first-stage.md" \
   "WITHDRAWN BUT DEFINED" "STG-8"
 
+control "identifiers: a withdrawn identifier defined in the conventions" "$IDS" \
+  "printf '\n**STG-8** A withdrawn identifier defined again.\n' >> docs/requirement-conventions.md" \
+  "WITHDRAWN BUT DEFINED" "STG-8"
+
+control "identifiers: a duplicate definition in the conventions" "$IDS" \
+  "printf '\n**ARC-1** A second definition of an identifier already defined.\n' >> docs/requirement-conventions.md" \
+  "DUPES" 'ARC-1.*01-architecture\.md.*docs/requirement-conventions\.md'
+
 control "identifiers: a pointer to nothing" "$IDS" \
   "sed -i 's/^\*\*ARC-23\*\* Members MUST/**gone ARC-23** Members MUST/' docs/tenants/btc-policy/profile.md && grep -q '^\*\*gone ARC-23\*\*' docs/tenants/btc-policy/profile.md" \
   "POINTER TO NOTHING" "ARC-23"

@@ -11,7 +11,7 @@ This repository holds the specification, decisions, formal companion and
 publisher-chosen inputs. The [Farseed implementation](https://github.com/douglaz/farseed)
 pins it as the `spec/` submodule under
 [ADR-0031](docs/adr/0031-the-specification-and-the-implementation-are-separate-repositories.md).
-Some documents use the former name, tau-web.
+Farseed was called `tau-web` until November 2026. Some documents still use the former name.
 
 [`v1.0.0-rc.1`](https://github.com/douglaz/farseed/releases/tag/v1.0.0-rc.1) is a published
 pre-release for testing. The lab checks cover installation and browser pairing with a
