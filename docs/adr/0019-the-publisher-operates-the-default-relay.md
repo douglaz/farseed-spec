@@ -119,7 +119,7 @@ already names.
 
 ## Public publisher-key discovery, October 25 amendment
 
-For publisher-default discovery, see `CHN-19`. For bring-your-own and the relay-host machine's
+For publisher-default relay location, see `CHN-19`. For bring-your-own and the relay-host machine's
 external route, see `CHN-11`. For the discovery authority boundary and trust display, see `SEC-8`
 and `TRU-A2`.
 

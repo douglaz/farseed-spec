@@ -1640,6 +1640,18 @@ control "identifiers: a conformance item with a misspelt tier" "$IDS" \
 
 CITES=tools/check_citations.py
 
+control "citations: removed fixed publisher locator rule" "$CITES" \
+  "python3 -c '
+from pathlib import Path
+
+channel = Path(\"02-channel.md\")
+signed_heading = \"**Publisher-signed relay discovery.**\"
+before, fixed = channel.read_text().split(\"**Fixed publisher locator.**\", 1)
+_, after = fixed.split(signed_heading, 1)
+channel.write_text(before + signed_heading + after)
+'" \
+  "UNVERIFIED QUOTES" "docs/design/relay-discovery-inputs.md:CHN-19"
+
 control "citations: a quoted phrase its target never contained" "$CITES" \
   "printf '\n\`STA-24\` says \"a phrase its target never contained anywhere\".\n' >> 00-overview.md" \
   "UNVERIFIED QUOTES" "00-overview.md:STA-24"

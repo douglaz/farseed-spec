@@ -5,7 +5,7 @@ at the pinned spec commit (ADR-0031). Changing a compiled value is a commit to t
 and a pin bump on the other side.
 
 `SEC-7` says "Briefs and advisory feed lists MUST ship in the signed bundle and MUST NOT be fetched,
-configured, or substituted at runtime." See also `CNF-34`. For publisher-default discovery and
+configured, or substituted at runtime." See also `CNF-34`. For publisher-default relay location and
 the external-content boundary, see `CHN-19` and `SEC-8`.
 
 | File | Governs | Rule |
@@ -19,13 +19,16 @@ the external-content boundary, see `CHN-19` and `SEC-8`.
 Tenant profiles stay in `docs/tenants/`, briefs in `docs/briefs/` and under each tenant; the
 build compiles those in too.
 
-`CHN-19` says "The build MUST compile the publisher discovery public key P and a nonempty public
-Nostr discovery starting set B from `bundle/relay-discovery.toml` at its pinned specification
-commit." The schema is documented in
-[`docs/design/relay-discovery-inputs.md`](../docs/design/relay-discovery-inputs.md).
-Deployment values have to be selected and validated before this file and its bundle-table row
-are added together. The schema template is not a usable publisher key, endpoint or recovery
-locator. For publisher-default admission, see `CHN-19`; for bring-your-own, see `CHN-11`.
+## Publisher relay input templates
+
+- `relay-locator.toml` has two top-level strings, `url` for one `wss://` TCP relay URL and
+  `operator` for its nonempty operator name.
+- `relay-discovery.toml` has `publisher_pubkey` and the `nostr_relays` array of
+  `{ url, operator }` entries.
+
+See the [relay input schemas and templates](../docs/design/relay-discovery-inputs.md).
+Select and validate deployment values under `CHN-19` before adding a usable file
+with its inventory row. For bring-your-own, see `CHN-11`.
 
 [relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
 

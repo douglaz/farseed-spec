@@ -30,7 +30,7 @@ flowchart LR
     end
     subgraph A["Added by this product — the only tier the design controls"]
         A1[Bundle + publisher]
-        A2["TCP relay and publisher-default<br/>public Nostr discovery"]
+        A2["TCP relay and, where selected,<br/>public Nostr discovery"]
     end
     A -->|"guarded by SEC-10"| GUARD([Grows only when someone decides it should])
     E -->|grows when the world does| WORLD([Not guarded])
@@ -271,15 +271,17 @@ reads it — and it cannot forge an introduction, since it never holds a sender 
 new row.
 
 On the default path its operator is **the publisher**, so the entry is less a new party than
-the publisher's second capability — bundle plus topology — and the trust display names the
-operator. The publisher's seat is a **bootstrap**: the relay is direct-first and minimum-usage
+the publisher's second capability — bundle plus topology. The trust display MUST name the relay's
+operator, using the compiled operator name for the fixed publisher locator (`CHN-19`). The
+publisher's seat is a **bootstrap**: the relay is direct-first and minimum-usage
 by design, and the product moves the operator to a relay on a maintained machine of their own
 once one exists. That machine's own bound model then becomes a potential metadata observer,
 priced rather than hidden (`CHN-14`). An external relay still carries management and scans
 of the relay-host machine itself (`CHN-11`); self-hosting does not eliminate that route's
 availability or topology exposure.
 
-CHN-19's compiled discovery set is a separate publisher-default dependency. Its public endpoints
+When the build selects signed discovery, CHN-19's compiled discovery set is a separate
+publisher-default dependency. Its public endpoints
 see the reader's network address, query key and timing, can correlate repeated reads, and can
 withhold or replay signed events within the client's validity and ordering limits. Discovery sends
 no holder pass key, pass index, seed, destination or private notify wrap. The trust display names

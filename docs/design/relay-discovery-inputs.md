@@ -1,8 +1,25 @@
-# Publisher discovery input schema
+# Publisher relay input schemas
 
-CHN-19 owns the compiled publisher key and public discovery starting set; [paid-tcp-relay][relay-source]
-WIR-14 owns the announcement format. This is a schema template for the required
-`bundle/relay-discovery.toml`, not a bundle file or deployment values:
+For build selection, see `CHN-19`. The templates below use placeholders.
+
+## Fixed publisher locator
+
+`CHN-19` says "The build MUST compile one `wss://` TCP relay URL and its operator's
+name from `bundle/relay-locator.toml` at its pinned specification commit."
+The file has exactly two top-level string fields, `url` and `operator`. `url` is one
+`wss://` TCP relay URL and `operator` is its nonempty operator name. For the trust display,
+see `TRU-A2`.
+
+```toml
+url = "wss://<TCP relay endpoint>/"
+operator = "<operator name>"
+```
+
+## Publisher-signed relay discovery
+
+For the compiled publisher key and public discovery starting set, see `CHN-19`.
+For the announcement format, see [paid-tcp-relay][relay-source] WIR-14. The template
+for `bundle/relay-discovery.toml` is below.
 
 ```toml
 # CHN-19: compiled from the pinned specification commit.
@@ -13,9 +30,6 @@ nostr_relays = [
 ]
 ```
 
-Select and validate deployment values under `CHN-19`; for the trust display, see `TRU-A2`.
-Commit the usable bundle file with its row in `bundle/README.md`. No TCP domain, signing key
-or discovery service is selected by these example strings. For starting-set and notify-input
-authority, see `CHN-19` and `SEC-8`.
+For starting-set and notify-input authority, see `CHN-19` and `SEC-8`.
 
 [relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab

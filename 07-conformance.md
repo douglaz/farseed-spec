@@ -3270,7 +3270,21 @@ Not pass/fail. Required to be recorded.
       home in that set. For STA-17's manual replacement, confirm publisher retirement of the
       old pass; do not substitute hand retirement for the signed-revocation demonstration.
 
-      Also demonstrate `CHN-19` and `SEC-8` with controlled signed-event fixtures and the
+      **Fixed publisher locator (`CHN-19`, `TRU-A2`).** With only the fixed-locator bundle
+      input, connect to the compiled `wss://` URL and show its named operator in the trust
+      display. Observe no runtime discovery traffic and show that a signed announcement cannot
+      retarget the default. Change the bundle locator and verify that the original build still
+      selects its compiled URL and the rebuilt application selects the replacement. Verify
+      byte-exact challenge/AUTH binding, including mismatch refusal before AUTH, and round-trip
+      the recorded pass through Restore as a direct locator with the same URL and holder key.
+
+      **Direct locators in either mode.** Demonstrate explicitly entered bring-your-own without
+      a usable publisher default (`CHN-11`). Explicitly convert a version-3 URL as direct even
+      when it matches a published URL. Preserve historical locator bytes and block a nonconforming
+      value pending explicit correction (`CHN-19`, `STA-22b`).
+
+      **Publisher-signed relay discovery.** For a build that selects discovery, demonstrate
+      `CHN-19` and `SEC-8` with controlled signed-event fixtures and the
       publisher's public announcement: valid discovery and cached-within-expiry use; bad id,
       signature, key, schema and newly fetched future timestamp refusal; bounded fetch failure
       with and without a valid cache; expiry and empty withdrawal without fallback below a
@@ -3293,11 +3307,10 @@ Not pass/fail. Required to be recorded.
       Export and import a version-4 locator and retained withdrawal. Import a correctly signed
       recorded event whose timestamp is ahead of the importing clock: preserve the event, block
       the publisher route while it is future, and do not reveal an older locator or reject
-      unrelated valid sheet data for that clock difference. Explicitly convert a version-3 URL as
-      direct even when it matches a published URL; preserve historical locator bytes and block a
-      nonconforming value pending explicit correction. Show that a recovered publisher-key
-      mismatch remains recorded and blocked until explicit migration. Record the observed
-      outcomes; make the relevant case fail when each guarded refusal is removed.
+      unrelated valid sheet data for that clock difference. Show that a recovered publisher-key
+      mismatch remains recorded and blocked until explicit migration. For the applicable cases in
+      each mode, record the observed outcomes and make the relevant case fail when each guarded
+      refusal is removed.
 
 - [ ] **CNF-113 · BLOCKING** Publisher-default hosting admission (`CHN-11`, `ARC-41`):
       inspect the effective admitted pod/init configuration, actual forwarding/TLS termination

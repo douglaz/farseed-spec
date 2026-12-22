@@ -537,7 +537,7 @@ counts as touching it until that machine is destroyed".
   challenge authentication, destination restriction and private-address refusal still apply
   (`CNF-81`, `CNF-87`). There is no purchase flow or automated reacquisition story;
   that is `OPN-2`. Manual replacement follows `STA-17` and the LNVPS path's recovery row.
-  For publisher-default discovery, see `CHN-19`.
+  For publisher-default relay location, see `CHN-19`.
 - **That the application works.** Hermes's functional behavior, and whether its provider
   answers, are not gates of the LNVPS path; the delivery claim is bounded by `ARC-1a` and `ARC-17`.
   Listing that provider in the trust display (`TRU-E12`, `CNF-103`) still is.
