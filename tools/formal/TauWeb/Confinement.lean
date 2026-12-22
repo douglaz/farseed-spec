@@ -190,6 +190,14 @@ def Safe (t : Terms) (s : Ledger) : Prop :=
         simp only [advance, Safe] <;> split <;> simp_all <;> omega
     | _ => exact ⟨slots, reads, first, second, unused⟩
 
+@[req "STA-23"] theorem end_is_irreversible (t : Terms) (s : Ledger) (a : Action)
+    (ending : s.ending = true) :
+    (advance t s a).1.ending = true ∧
+    (advance t s a).2 ≠ .command ∧ (advance t s a).2 ≠ .body := by
+  cases a with
+  | usage k _ => cases k <;> simp [advance, ending] <;> split <;> simp_all
+  | _ => simp [advance, ending]
+
 @[req "STA-23"] theorem session_end_stops_egress_and_bounds_spend {t : Terms} {s : Ledger}
     (h : Reachable t s) (a : Action) :
     (s.ending = true → (advance t s a).1.ending = true ∧
@@ -198,11 +206,129 @@ def Safe (t : Terms) (s : Ledger) : Prop :=
     s.first + s.second ≤ t.slots * t.limit := by
   obtain ⟨slots, reads, first, second, unused⟩ := ledger_safe h
   refine ⟨?_, slots, reads, ?_⟩
-  · intro ending
-    cases a with
-    | usage k _ => cases k <;> simp [advance, ending] <;> split <;> simp_all
-    | _ => simp [advance, ending]
+  · exact end_is_irreversible t s a
   · unfold Terms.slots at *
     split at slots <;> simp_all <;> omega
+
+
+/-! M12, twr-1x04d. Inputs are the result of LF splitting and full-line classification.
+An opaque line keeps all its bytes, including any terminator. A reported public key and
+its fingerprint are distinct ordinals: a syntactic tag can name the wrong fingerprint. -/
+structure Key where
+  id : Nat
+  fingerprint : Nat
+  deriving DecidableEq
+
+inductive Line
+  | other (raw : Bytes) (key : Option Key)
+  | tagged (key : Key) (label fingerprint : Nat) (lf : Bool)
+  deriving DecidableEq
+
+def Line.key : Line → Option Key
+  | .other _ k => k
+  | .tagged k .. => some k
+
+def Line.terminated : Line → Bool
+  | .other raw _ => raw.getLast? == some 10
+  | .tagged _ _ _ lf => lf
+
+def otherBytes (lines : List Line) : List Bytes :=
+  lines.filterMap fun
+    | .other raw _ => some raw
+    | .tagged .. => none
+
+inductive Edit
+  | read
+  | add (label : Nat) (key : Key)
+  | revoke (label : Nat)
+  | retire (label fingerprint : Nat)
+
+def selected (label : Nat) (fp : Option Nat) : Line → Bool
+  | .tagged _ l f _ => l == label && (fp.isNone || fp == some f)
+  | .other .. => false
+
+def change (active : Key) (before : List Line) : Edit → Option (List Line)
+  | .read => some before
+  | .add l k =>
+    let line := Line.tagged k l k.fingerprint true
+    if line ∈ before ∨ Line.tagged k l k.fingerprint false ∈ before then some before
+    else if before.getLast?.all Line.terminated then some (before ++ [line])
+    else some (line :: before)
+  | .revoke l =>
+    if before.any (fun x => selected l none x && x.key == some active) then none
+    else some (before.filter fun x => !(selected l none x))
+  | .retire l fp => some (before.filter fun x => !(selected l (some fp) x))
+
+/-- The full edit precedes the listing limit. Success denotes the saved, read-back list. -/
+def edit (active : Key) (before : List Line) (op : Edit) : Option (List Line) := do
+  let after ← change active before op
+  if after.length - (otherBytes after).length ≤ 64 then some after else none
+
+theorem preserves_other (before : List Line) (l : Nat) (f : Option Nat) :
+    otherBytes (before.filter fun x => !(selected l f x)) = otherBytes before := by
+  induction before with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [List.filter_cons]
+    split
+    · cases x <;> simp [otherBytes] at ih ⊢ <;> exact ih
+    · cases x
+      · simp [selected] at *
+      · exact ih
+
+/-- For rotation the active key is the one already proved and switched to, or the
+original after abandonment. Only the other fingerprint is retired. Revoke instead
+checks the actual key in the edit, even with an inaccurate tag. -/
+def ValidActive (active : Key) (op : Edit) (x : Line) : Prop :=
+  x.key = some active ∧ ∀ l fp, op = .retire l fp →
+    ∀ k name f lf, x = .tagged k name f lf → f = active.fingerprint
+
+def RetiresOther (active : Key) : Edit → Prop
+  | .retire _ fp => fp ≠ active.fingerprint
+  | _ => True
+
+@[req "twr-1x04d"] theorem authorized_keys_non_lockout
+    {active : Key} {before after : List Line} {op : Edit}
+    (present : ∃ x ∈ before, ValidActive active op x)
+    (other : RetiresOther active op)
+    (ok : edit active before op = some after) :
+    (∃ x ∈ after, ValidActive active op x) ∧ otherBytes after = otherBytes before := by
+  obtain ⟨x, mem, valid⟩ := present
+  unfold edit at ok
+  cases h : change active before op with
+  | none => simp [h] at ok
+  | some lines =>
+    simp [h] at ok
+    obtain ⟨_, rfl⟩ := ok
+    refine ⟨⟨x, ?_, valid⟩, ?_⟩
+    · cases op <;> simp only [change] at h
+      · cases h; exact mem
+      · split at h
+        · cases h; exact mem
+        · split at h <;> cases h <;> simp [mem]
+      · split at h
+        · contradiction
+        · rename_i safe
+          cases h
+          simp [List.any_eq_true] at safe
+          simp [mem]
+          exact Bool.eq_false_iff.mpr fun sel => safe x mem sel valid.1
+      · cases h
+        refine List.mem_filter.mpr ⟨mem, ?_⟩
+        cases x with
+        | other => rfl
+        | tagged k l f lf =>
+          have same := valid.2 _ _ rfl k l f lf rfl
+          simp [selected, same, RetiresOther] at *
+          exact Or.inr other
+    · cases op <;> simp only [change] at h
+      · cases h; rfl
+      · split at h
+        · cases h; rfl
+        · split at h <;> cases h <;> simp [otherBytes]
+      · split at h
+        · contradiction
+        · cases h; exact preserves_other ..
+      · cases h; exact preserves_other ..
 
 end TauWeb.Confinement
