@@ -172,6 +172,9 @@ Record the actual amount, including an overrun if the issuer failed. -/
         ((s.reads.isEmpty && renewal.isNone) ||
          (s.reads.length == 1 && t.renewable && s.firstSealed && renewal.any (·.permits))) then
       ({ s with reads := read :: s.reads }, .body)
+    else if !s.ending && s.reads.length == 1 &&
+        renewal.any (fun e => e.expired && (!e.sameTerms || e.lostKey || !s.firstSealed)) then
+      ({ s with ending := true }, .none)
     else (s, .none)
   | .command => (s, if s.ending then .none else .command)
   | .body => (s, if s.ending then .none else .body)
@@ -206,7 +209,7 @@ def Safe (t : Terms) (s : Ledger) : Prop :=
         · simp_all [Terms.slots]
           split <;> decide
         · simp_all [Terms.slots]
-      · exact ⟨slots, reads, first, second, unused⟩
+      · split <;> exact ⟨slots, reads, first, second, unused⟩
     | usage renewed n =>
       cases renewed <;> simp only [Honored] at paid <;>
         simp only [advance, Safe] <;> split <;> simp_all <;> omega
@@ -450,7 +453,9 @@ def attempt (t : Terms) (a : Action) := (advance t (run t sealedFirst) a).2
 @[req "ARC-31a"] theorem early_refused :
     attempt paid (renewWith { eligible with expired := false }) = .none := by decide
 @[req "ARC-31a"] theorem changed_refused :
-    attempt paid (renewWith { eligible with sameTerms := false }) = .none := by decide
+    let refused := advance paid (run paid sealedFirst)
+      (renewWith { eligible with sameTerms := false })
+    refused.2 = .none ∧ (advance paid refused.1 renewal).2 = .none := by decide
 @[req "ARC-31a"] theorem lost_refused :
     attempt paid (renewWith { eligible with lostKey := true }) = .none := by decide
 @[req "ARC-31a"] theorem unresolved_refused :

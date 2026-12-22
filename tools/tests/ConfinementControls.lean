@@ -40,4 +40,5 @@ theorem other_required :
 
 theorem accurate_tag_required :
     20 = activeKey.fingerprint →
-    activeKey ∈ keys ((edit activeKey malformed (.retire 3 20)).getD []) := by decide
+    (edit activeKey malformed (.retire 3 20)).all
+      (fun after => decide (activeKey ∈ keys after)) = true := by decide

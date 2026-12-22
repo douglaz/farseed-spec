@@ -2022,7 +2022,7 @@ def samples : List Sample := [
   account "stale_renewal_refused" paid (sealedFirst ++ [.mint staleRead (some eligible)]),
   account "intent_alone_refused" paid [firstMint, renewal],
   account "early_refused" paid (sealedFirst ++ [renewWith { eligible with expired := false }]),
-  account "changed_refused" paid (sealedFirst ++ [renewWith { eligible with sameTerms := false }]),
+  account "changed_refused" paid (sealedFirst ++ [renewWith { eligible with sameTerms := false }, renewal]),
   account "lost_refused" paid (sealedFirst ++ [renewWith { eligible with lostKey := true }]),
   account "unresolved_refused" paid (sealedFirst ++ [renewWith { eligible with unresolved := true }]),
   account "high_cap_refused" above (sealedFirst ++ [renewal]),

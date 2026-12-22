@@ -154,6 +154,10 @@ debt are outside that result. The spend bound assumes issuer enforcement and cov
 recorded charges. A successful classified edit establishes neither SSH login nor what
 survives a write or readback failure.
 
+Renewal admission uses supplied observations for the first seal, established expiry,
+unchanged terms, and holds. Current clock validity for the new mint, pre-transmission
+rechecks, and withholding ordinary work until the renewed key is usable require separate checks.
+
 Product conformance needs separate evidence. L7b covers the Kani checks, shared redaction
 vectors and comparison of recorded journal traces against the release and accounting oracle.
 
