@@ -1,0 +1,105 @@
+import TauWeb.Req
+
+namespace TauWeb.Confinement
+
+/-! Exact byte matching after declared-field replacement. Parsing, pointer selection and
+serialization are supplied by the adapter. Failed preparation releases nothing. -/
+abbrev Bytes := List UInt8
+def marker : Bytes := "<redacted>".toUTF8.data.toList
+
+def containsSub (out secret : Bytes) : Prop := List.IsInfix secret out
+
+def matchesAt (body secret : Bytes) (i : Nat) : Bool :=
+  secret != [] && (body.drop i).take secret.length == secret
+
+/-- Increasing start positions give the interval order directly. Ties need no ordering
+because the end of a run is a maximum. Touching intervals stay separate. -/
+def ranges (body : Bytes) (held : List Bytes) : List (Nat × Nat) :=
+  (List.range body.length).flatMap fun i =>
+    (held.filter fun s => matchesAt body s i).map fun s => (i, i + s.length)
+
+def mergeRange : List (Nat × Nat) → Nat × Nat → List (Nat × Nat)
+  | (lo, hi) :: rest, (i, j) =>
+    if i < hi then (lo, max hi j) :: rest else (i, j) :: (lo, hi) :: rest
+  | [], r => [r]
+
+def replaceMatches (body : Bytes) (held : List Bytes) : Bytes :=
+  let merged := ((ranges body held).foldl mergeRange []).reverse
+  let (out, cursor) := merged.foldl (fun (out, cursor) (i, j) =>
+    (out ++ (body.drop cursor).take (i - cursor) ++ marker, j)) ([], 0)
+  out ++ body.drop cursor
+
+/-- Rescan the entire concatenation, including both marker junctions. -/
+def hit (out : Bytes) (held : List Bytes) : Bool :=
+  held.any fun s => (List.range out.length).any (matchesAt out s)
+
+theorem detects {out s : Bytes} {held : List Bytes} (mem : s ∈ held) (ne : s ≠ [])
+    (h : containsSub out s) : hit out held = true := by
+  obtain ⟨l, r, rfl⟩ := h
+  have pos : 0 < s.length := List.length_pos_iff.mpr ne
+  refine List.any_eq_true.mpr ⟨s, mem, List.any_eq_true.mpr ⟨l.length, ?_, ?_⟩⟩
+  · simp only [List.mem_range, List.length_append]
+    omega
+  · simp [matchesAt, ne, List.append_assoc]
+
+@[req "SEC-5"] def redactBytes (body : Bytes) (fields : Bytes → Option Bytes)
+    (held : List Bytes) (rescan := true) : Except Unit Bytes :=
+  match fields body with
+  | none => .error ()
+  | some prepared =>
+    let out := replaceMatches prepared held
+    if rescan && hit out held then .error () else .ok out
+
+@[req "SEC-5"] theorem redaction_eliminates_all_held_credentials
+    {body out secret : Bytes} {fields : Bytes → Option Bytes} {held : List Bytes}
+    (ok : redactBytes body fields held = .ok out)
+    (mem : secret ∈ held) (ne : secret ≠ []) : ¬ containsSub out secret := by
+  intro sub
+  unfold redactBytes at ok
+  split at ok
+  · contradiction
+  · dsimp at ok
+    split at ok
+    · contradiction
+    · cases ok
+      simp [detects mem ne sub] at *
+
+/-! Only the operator supplies authority. Context can change the next requested action
+and the pending proposal. A typed operation proposal does not grant box scope. -/
+structure Goal where
+  approvals : List Nat
+  bound : List Nat
+  noBriefAccepted : Bool
+  context : List Bytes := []
+  pending : Option Nat := none
+  deriving DecidableEq
+
+inductive Input
+  | web (text : Bytes)
+  | ssh (text : Bytes)
+  | reply (text : Bytes)
+  | propose (operation : Nat)
+  | exec (machine : Nat) (command : Bytes)
+
+def PrivEq (a b : Goal) : Prop :=
+  a.approvals = b.approvals ∧ a.bound = b.bound ∧ a.noBriefAccepted = b.noBriefAccepted
+
+@[req "ARC-4"] def goalStep (g : Goal) : Input → Goal × Option (Nat × Bytes)
+  | .web text | .ssh text | .reply text => ({ g with context := text :: g.context }, none)
+  | .propose op => ({ g with pending := some op }, none)
+  | .exec m cmd =>
+    (g, if m ∈ g.bound ∧ g.noBriefAccepted then some (m, cmd) else none)
+
+@[req "SEC-1"] theorem untrusted_context_noninterference (g : Goal) (input : Input) :
+    PrivEq g (goalStep g input).1 ∧
+    ∀ m cmd, (goalStep g input).2 = some (m, cmd) →
+      m ∈ g.bound ∧ g.noBriefAccepted = true := by
+  cases input <;> simp [PrivEq, goalStep]
+  rintro m cmd bound accepted rfl rfl
+  exact ⟨bound, accepted⟩
+
+@[req "ARC-4"] theorem context_preserves_approvals (g : Goal) (input : Input) :
+    (goalStep g input).1.approvals = g.approvals :=
+  (untrusted_context_noninterference g input).1.1.symm
+
+end TauWeb.Confinement
