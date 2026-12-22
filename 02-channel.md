@@ -641,10 +641,13 @@ stays a denial of service.
 mode: a fixed publisher locator or publisher-signed relay discovery.
 
 **Fixed publisher locator.** The build MUST compile one `wss://` TCP relay URL and its operator's
-name from `bundle/relay-locator.toml` at its pinned specification commit. The build MUST use this
-URL directly as its publisher default, without runtime discovery. Changing the fixed publisher
-locator requires a new build. When recording a new pass for this default, use the URL in the
-direct locator form (`STA-22b`). For the trust display, see `TRU-A2`.
+name from `bundle/relay-locator.toml` at its pinned specification commit. The build MUST reject a
+`url` outside [paid-tcp-relay][relay-source] WIR-14's public base URL form. The build MUST use this
+URL directly as its publisher default, without runtime discovery. Use the compiled URL byte for
+byte for connection binding and for recording a new pass in the direct locator form (`STA-22b`).
+Changing the fixed publisher locator requires a new build. The publisher MUST apply the
+pass-state continuity requirements of [paid-tcp-relay][relay-source] OPR-10 and the pacing
+requirements of DST-3 to a fixed-locator domain move. For the trust display, see `TRU-A2`.
 
 **Publisher-signed relay discovery.** The build MUST compile the publisher discovery
 public key P and a nonempty public Nostr discovery starting set B from
@@ -712,11 +715,14 @@ direct URL is normalized to WIR-14's WHATWG form before its first recording. His
 locators are preserved exactly. A nonconforming historical value remains recorded and blocked
 pending an explicit correction.
 
-**Discovery recovery and migration.** A recovered `{"publisher":P}` locator is usable only when
+**Publisher locator recovery and migration.** A recovered `{"publisher":P}` locator is usable only when
 its P equals the discovery build's pin. Keep a different recovered P recorded but blocked, and
-do not substitute the build P. Publisher-key rotation requires an explicitly chosen build-pin
-and sheet-locator migration, with pass-state continuity checked separately. An announcement
-cannot rotate P, alter B or reinterpret a direct locator. The
+do not substitute the build P. A fixed-locator build MUST keep recovered publisher locators
+recorded and blocked. The fixed default MUST NOT replace a recovered publisher locator. In
+either mode, Restore MUST apply the signed-record validation and high-water merge rules above
+and preserve the resulting records on export. Publisher-key rotation requires an explicitly
+chosen build-pin and sheet-locator migration, with pass-state continuity checked separately.
+An announcement cannot rotate P, alter B or reinterpret a direct locator. The
 migration is not inferred from matching URLs. CHN-19 owns this publisher-key migration condition;
 it is distinct from STA-17's seed Replace. Record the operator's explicit build-pin and
 sheet-locator migration choice, retain the old identity until that migration completes, and export
@@ -738,9 +744,8 @@ already implements for the Nostr relay, and the wire with its check order — is
 2026-09-24; `docs/design/relay-protocol-v1.md` is retained as history. What tau-web owns: the
 key derives from the seed and re-derives from the seed plus its exported pass index (`STA-22b`),
 so **nothing bearer is stored** and missing allocation metadata can lose access to paid quota;
-and the operator's own wallet pays the invoice (`ARC-30`, `SEC-13`). The historical `/v1/`
-handshake and check order are carried in Lean under `TauWeb.Relay` (ADR-0032) until the port to
-[paid-tcp-relay][relay-source] lands (T30); that note names the declarations. Those declarations and
+and the operator's own wallet pays the invoice (`ARC-30`, `SEC-13`). The `TauWeb.Relay` declarations
+carry the historical `/v1/` handshake and check order under ADR-0032. Those declarations and
 `relay-witnesses-v1.json` do not certify the `/v2/` additions. The consumer uses `/v2/` for
 relay connections under `CHN-19`. For shared behavior, see [paid-tcp-relay][relay-source]. All
 references to that set in this specification use merged source revision

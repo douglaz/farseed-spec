@@ -3247,9 +3247,10 @@ Not pass/fail. Required to be recorded.
 
       For the `/v2/` profile, pass [paid-tcp-relay][relay-source] CNF-3–CNF-5, CNF-10,
       CNF-12–CNF-14 and, for publisher discovery, CNF-21. Include pacing across restart,
-      concurrent replicas, aliases and domain moves; when event-derived state is lost, show
-      conservative restart refusal. Demonstrate that pass edits are acknowledged only after
-      inclusion in the running relay's authoritative state, including failed reload refusal,
+      concurrent replicas, aliases and domain moves in either publisher-default mode. For a
+      fixed-locator move, also verify pass-state continuity under `CHN-19`. When event-derived
+      state is lost, show conservative restart refusal. Demonstrate that pass edits are acknowledged
+      only after inclusion in the running relay's authoritative state, including failed reload refusal,
       hand retirement/removal during pending, quiet and active connections, cancelled work
       and late successful dials. Include expiry and unrelated-destination positive controls.
       For the publisher default, also pass `CNF-113`.
@@ -3271,12 +3272,27 @@ Not pass/fail. Required to be recorded.
       old pass; do not substitute hand retirement for the signed-revocation demonstration.
 
       **Fixed publisher locator (`CHN-19`, `TRU-A2`).** With only the fixed-locator bundle
-      input, connect to the compiled `wss://` URL and show its named operator in the trust
-      display. Observe no runtime discovery traffic and show that a signed announcement cannot
-      retarget the default. Change the bundle locator and verify that the original build still
+      input, connect to the compiled `wss://` URL. `CHN-19` says "The build MUST reject a
+      `url` outside … WIR-14's public base URL form". Show that the build rejects an otherwise
+      equivalent spelling with the explicit default port. Observe no runtime discovery traffic.
+      In the trust display, verify the named operator and both disclosures. `TRU-A2` says the
+      display "MUST identify the URL as compiled into the build and state that it provides no
+      signed continuity or withdrawal". For loss of access, `TRU-A2` says "It MUST state that if
+      the relay moves and its former domain stops serving it, older builds lose access to that
+      default until replaced". Change the bundle locator and verify that the original build still
       selects its compiled URL and the rebuilt application selects the replacement. Verify
       byte-exact challenge/AUTH binding, including mismatch refusal before AUTH, and round-trip
       the recorded pass through Restore as a direct locator with the same URL and holder key.
+
+      Restore a valid sheet carrying a publisher locator and a signed event naming a different
+      URL. `CHN-19` says "A fixed-locator build MUST keep recovered publisher locators
+      recorded and blocked". Verify that the compiled default stays selected, the recovered
+      publisher locator stays blocked, and re-export preserves the locator and signed record.
+      `CHN-19` says "Restore MUST apply the signed-record validation and high-water merge rules
+      above and preserve the resulting records on export". Restore another valid sheet with an
+      older signed event for the same publisher and verify that re-export still carries the
+      higher-ranked record. Make the case fail if the recovered URL is used or the retained locator
+      or record is dropped.
 
       **Direct locators in either mode.** Demonstrate explicitly entered bring-your-own without
       a usable publisher default (`CHN-11`). Explicitly convert a version-3 URL as direct even
