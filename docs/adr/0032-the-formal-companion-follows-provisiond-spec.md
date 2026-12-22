@@ -145,7 +145,7 @@ not one.
 
 ### Confinement — what these checks do not cover
 
-The [confinement checks](../design/witness-file-v1.md#confinement-schema-1) start with
+The [confinement checks](../design/witness-file-v1.md#confinement-schema-2) start with
 supplied bytes, authority and classified lines. They leave credential enumeration, field
 selection, binding exclusivity and enforcement through per-machine credentials unchecked.
 Preserving approvals does not establish that the interface distinguishes operation from

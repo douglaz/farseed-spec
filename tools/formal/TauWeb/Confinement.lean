@@ -105,26 +105,45 @@ def PrivEq (a b : Goal) : Prop :=
 
 /-! One confirmed choice, one account generation. Amounts use a common exact scale,
 with caps in hundredths and usage in subdivisions of a hundredth. A mint here is a
-durable intent, so even a lost reply spends its slot. Expiry readiness stands for
-the first sealed key's established expiry with unchanged terms and cleared holds. -/
+durable intent, so even a lost reply spends its slot. A separate observation records
+a durably sealed, validated first terminal. Clock and hold evidence are inputs. -/
 structure Terms where
   cap : Nat
   scale : Nat
   renewal : Bool
+  generation : Nat
 
+def Terms.valid (t : Terms) : Bool := 0 < t.cap && t.cap ≤ 10000 && 0 < t.scale
 def Terms.limit (t : Terms) := t.cap * t.scale
 def Terms.renewable (t : Terms) : Bool := t.renewal && t.cap ≤ 5000
 def Terms.slots (t : Terms) : Nat := if t.renewable then 2 else 1
 
+structure TopUpRead where
+  generation : Nat
+  off : Bool
+  deriving DecidableEq
+
+structure RenewalEvidence where
+  expired : Bool -- established from the issuer clock
+  sameTerms : Bool
+  lostKey : Bool
+  unresolved : Bool -- outstanding mint or revoke
+  deriving DecidableEq
+
+def RenewalEvidence.permits (e : RenewalEvidence) : Bool :=
+  e.expired && e.sameTerms && !e.lostKey && !e.unresolved
+
 structure Ledger where
   ending : Bool := false
-  reads : List Bool := [] -- top-up-off evidence recorded with each intent
+  reads : List TopUpRead := []
+  firstSealed : Bool := false
   first : Nat := 0
   second : Nat := 0
   deriving DecidableEq
 
 inductive Action
-  | mint (off expiryReady : Bool)
+  | mint (read : TopUpRead) (renewal : Option RenewalEvidence)
+  | sealFirst
   | command | body | endWork | revoke
   | usage (renewed : Bool) (amount : Nat)
   deriving DecidableEq
@@ -146,10 +165,13 @@ Record the actual amount, including an overrun if the issuer failed. -/
     if s.reads.length ≥ 2 then
       ({ s with second := s.second + n, ending := s.ending || s.second + n ≥ t.limit }, .none)
     else (s, .none)
-  | .mint off ready =>
-    if !s.ending && off && (s.reads.isEmpty ||
-        (s.reads.length == 1 && t.renewable && ready)) then
-      ({ s with reads := off :: s.reads }, .body)
+  | .sealFirst =>
+    ({ s with firstSealed := s.firstSealed || s.reads.length == 1 }, .none)
+  | .mint read renewal =>
+    if !s.ending && t.valid && read.off && read.generation == t.generation &&
+        ((s.reads.isEmpty && renewal.isNone) ||
+         (s.reads.length == 1 && t.renewable && s.firstSealed && renewal.any (·.permits))) then
+      ({ s with reads := read :: s.reads }, .body)
     else (s, .none)
   | .command => (s, if s.ending then .none else .command)
   | .body => (s, if s.ending then .none else .body)
@@ -165,7 +187,7 @@ inductive Reachable (t : Terms) : Ledger → Prop
   | next {s a} : Reachable t s → Honored t s a → Reachable t (advance t s a).1
 
 def Safe (t : Terms) (s : Ledger) : Prop :=
-  s.reads.length ≤ t.slots ∧ (∀ b ∈ s.reads, b = true) ∧
+  s.reads.length ≤ t.slots ∧ (∀ r ∈ s.reads, r.off = true ∧ r.generation = t.generation) ∧
   s.first ≤ t.limit ∧ s.second ≤ t.limit ∧ (s.reads.length < 2 → s.second = 0)
 
 @[req "ARC-31a"] theorem ledger_safe {t : Terms} {s : Ledger} (h : Reachable t s) :
@@ -175,12 +197,12 @@ def Safe (t : Terms) (s : Ledger) : Prop :=
   | @next s a _ paid ih =>
     rcases ih with ⟨slots, reads, first, second, unused⟩
     cases a with
-    | mint off ready =>
+    | mint read renewal =>
       simp only [advance, Bool.and_eq_true, Bool.or_eq_true, List.isEmpty_iff,
         beq_iff_eq, Safe]
       split
       · rename_i ok
-        obtain ⟨⟨_, rfl⟩, empty | ⟨⟨one, can⟩, _⟩⟩ := ok
+        obtain ⟨⟨⟨_, off⟩, generation⟩, ⟨empty, _⟩ | ⟨⟨⟨one, can⟩, _⟩, _⟩⟩ := ok
         · simp_all [Terms.slots]
           split <;> decide
         · simp_all [Terms.slots]
@@ -202,7 +224,7 @@ def Safe (t : Terms) (s : Ledger) : Prop :=
     (h : Reachable t s) (a : Action) :
     (s.ending = true → (advance t s a).1.ending = true ∧
       (advance t s a).2 ≠ .command ∧ (advance t s a).2 ≠ .body) ∧
-    s.reads.length ≤ t.slots ∧ (∀ b ∈ s.reads, b = true) ∧
+    s.reads.length ≤ t.slots ∧ (∀ r ∈ s.reads, r.off = true ∧ r.generation = t.generation) ∧
     s.first + s.second ≤ t.slots * t.limit := by
   obtain ⟨slots, reads, first, second, unused⟩ := ledger_safe h
   refine ⟨?_, slots, reads, ?_⟩
@@ -371,22 +393,29 @@ def goalsAfter (g : Goal) (events : List Input) :=
 @[req "ARC-4"] theorem mode_refused :
     (goalStep { goal with noBriefAccepted := false } (.exec 1 [4])).2 = none := by decide
 
-def paid : Terms := ⟨5000, 1, true⟩
-def history : List Action := [.mint true false, .command, .body, .usage false 5,
-  .mint true true, .usage true 7, .endWork, .usage false 2]
+def paid : Terms := ⟨5000, 1, true, 7⟩
+def confirmedRead : TopUpRead := ⟨paid.generation, true⟩
+def firstMint := Action.mint confirmedRead none
+def eligible : RenewalEvidence := ⟨true, true, false, false⟩
+def renewWith (e : RenewalEvidence) := Action.mint confirmedRead (some e)
+def renewal := renewWith eligible
+def sealedFirst : List Action := [firstMint, .sealFirst]
+def history : List Action := sealedFirst ++ [.command, .body, .usage false 5,
+  renewal, .usage true 7, .endWork, .usage false 2]
 def run (t : Terms) (events : List Action) :=
   events.foldl (fun s e => (advance t s e).1) {}
 
 @[req "ARC-31a"] theorem paid_progress :
     Reachable paid (run paid history) ∧
-    run paid history = ⟨true, [true, true], 7, 7⟩ := by
+    run paid history = ⟨true, [confirmedRead, confirmedRead], true, 7, 7⟩ := by
   constructor
   · let s := Reachable.start (t := paid)
-    have a := Reachable.next (a := .mint true false) s trivial
+    have intent := Reachable.next (a := firstMint) s trivial
+    have a := Reachable.next (a := .sealFirst) intent trivial
     have b := Reachable.next (a := .command) a trivial
     have c := Reachable.next (a := .body) b trivial
     have d := Reachable.next (a := .usage false 5) c (by unfold Honored; decide)
-    have e := Reachable.next (a := .mint true true) d trivial
+    have e := Reachable.next (a := renewal) d trivial
     have f := Reachable.next (a := .usage true 7) e (by unfold Honored; decide)
     have g := Reachable.next (a := .endWork) f trivial
     exact Reachable.next (a := .usage false 2) g (by unfold Honored; decide)
@@ -398,25 +427,44 @@ def ended := run paid history
     (advance paid ended .command).2 = .none ∧ (advance paid ended .body).2 = .none ∧
     (advance paid ended .revoke).2 = .cleanup ∧ ended.ending = true := by decide
 
-def firstMint := Action.mint true false
-def renewal := Action.mint true true
 def above := { paid with cap := 5001 }
 def single := { paid with renewal := false }
+def ceiling := { single with cap := 10000 }
+def excess := { single with cap := 10001 }
+def staleRead : TopUpRead := ⟨6, true⟩
 
+def attempt (t : Terms) (a : Action) := (advance t (run t sealedFirst) a).2
+
+@[req "ARC-31a"] theorem ceiling_progress :
+    (advance ceiling {} firstMint).2 = .body := by decide
+@[req "ARC-31a"] theorem excess_refused :
+    (advance excess {} firstMint).2 = .none := by decide
 @[req "ARC-31a"] theorem top_up_refused :
-    (advance paid {} (.mint false false)).2 = .none := by decide
+    (advance paid {} (.mint ⟨7, false⟩ none)).2 = .none := by decide
+@[req "ARC-31a"] theorem stale_first_refused :
+    (advance paid {} (.mint staleRead none)).2 = .none := by decide
+@[req "ARC-31a"] theorem stale_renewal_refused :
+    attempt paid (.mint staleRead (some eligible)) = .none := by decide
+@[req "ARC-31a"] theorem intent_alone_refused :
+    (advance paid (run paid [firstMint]) renewal).2 = .none := by decide
 @[req "ARC-31a"] theorem early_refused :
-    (advance paid (run paid [firstMint]) firstMint).2 = .none := by decide
+    attempt paid (renewWith { eligible with expired := false }) = .none := by decide
+@[req "ARC-31a"] theorem changed_refused :
+    attempt paid (renewWith { eligible with sameTerms := false }) = .none := by decide
+@[req "ARC-31a"] theorem lost_refused :
+    attempt paid (renewWith { eligible with lostKey := true }) = .none := by decide
+@[req "ARC-31a"] theorem unresolved_refused :
+    attempt paid (renewWith { eligible with unresolved := true }) = .none := by decide
 @[req "ARC-31a"] theorem high_cap_refused :
-    (advance above (run above [firstMint]) renewal).2 = .none := by decide
+    attempt above renewal = .none := by decide
 @[req "ARC-31a"] theorem single_refused :
-    (advance single (run single [firstMint]) renewal).2 = .none := by decide
+    attempt single renewal = .none := by decide
 @[req "ARC-31a"] theorem third_refused :
-    (advance paid (run paid [firstMint, renewal]) renewal).2 = .none := by decide
+    (advance paid (run paid (sealedFirst ++ [renewal])) renewal).2 = .none := by decide
 @[req "STA-23"] theorem ended_mint_refused :
     (advance paid (run paid [.endWork]) firstMint).2 = .none := by decide
 @[req "ARC-31a"] theorem exhaustion_stops :
-    (advance paid (run paid [firstMint, .usage false 5000]) renewal).2 = .none := by decide
+    (advance paid (run paid (sealedFirst ++ [.usage false 5000])) renewal).2 = .none := by decide
 
 def activeKey : Key := ⟨1, 10⟩
 def activeLine := Line.tagged activeKey 3 10 true

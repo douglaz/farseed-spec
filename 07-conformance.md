@@ -3420,8 +3420,8 @@ inject those faults — and the test record names the file, its bound and the im
 revision. An item may cite a witness file as one input to its test and never as the only
 evidence it accepts.
 
-The [confinement fixtures](docs/design/confinement-witnesses-v1.json)
-([schema](docs/design/witness-file-v1.md#confinement-schema-1)) are optional inputs for
+The [confinement fixtures](docs/design/confinement-witnesses-v2.json)
+([schema](docs/design/witness-file-v1.md#confinement-schema-2)) are optional inputs for
 `SEC-5` exact matching, `SEC-1` and `ARC-4` command admission, and `STA-23` and `ARC-31a`
 End and accounting checks. The device edits exercise the separate M12 rule.
 Record the observed outcome at each step, including refusal of the marker junction.

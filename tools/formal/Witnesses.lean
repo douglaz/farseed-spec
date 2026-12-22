@@ -222,6 +222,7 @@ structure Module where
 
 /-- The schema version of each emitted module. Allocation, pins and dispatch changed shape. -/
 def schemaVersion (name : String) : Nat :=
+  if name == "confinement" then 2 else
   if name == "authority" then 6 else if name == "allocation" then 3 else if name == "pins" then 7 else if name == "dispatch" then 10 else 1
 
 /-- The header pretty, one trace per line: a diff names the trace that moved. -/
@@ -1948,12 +1949,21 @@ def actions (name : String) (g : Goal) (es : List Input) : Sample :=
       ("issued_to", toJson (issued.map Prod.fst))]
   { name, start := goalJson g, steps := steps.run' g }
 
+def readJson (r : TopUpRead) := Json.mkObj
+  [("account_generation", toJson r.generation), ("top_up_off", toJson r.off)]
+
 def ledgerJson (s : Ledger) := Json.mkObj [("ending", toJson s.ending),
-  ("top_up_off", toJson s.reads), ("first", toJson s.first), ("second", toJson s.second)]
+  ("reads", toJson (s.reads.map readJson)), ("first_sealed", toJson s.firstSealed),
+  ("first", toJson s.first), ("second", toJson s.second)]
+
+def renewalJson (e : RenewalEvidence) := Json.mkObj
+  [("expired", toJson e.expired), ("same_terms", toJson e.sameTerms),
+   ("lost_key", toJson e.lostKey), ("unresolved", toJson e.unresolved)]
 
 def actionJson : Action → Json
-  | .mint off ready => event "mint" "local writer decision"
-      [("top_up_off", toJson off), ("expiry_ready", toJson ready)]
+  | .mint read evidence => event "mint" "local writer decision"
+      [("read", readJson read), ("renewal", toJson (evidence.map renewalJson))]
+  | .sealFirst => event "seal_first" "storage outcome of an append"
   | .usage k n => event "usage" "adapter observation" [("renewed", toJson k), ("amount", toJson n)]
   | .endWork => event "end" "operator act"
   | .command => event "command" "model request"
@@ -1974,7 +1984,8 @@ def account (name : String) (t : Terms) (es : List Action) (start : Ledger := {}
       ("knowledge", ledgerJson next)]
   { name, start := ledgerJson start, steps := steps.run' start,
     assumptions := Json.mkObj [("cap", toJson t.cap), ("scale", toJson t.scale),
-      ("renewal", toJson t.renewal), ("issuer_enforces", toJson true)] }
+      ("renewal", toJson t.renewal), ("account_generation", toJson t.generation),
+      ("issuer_enforces", toJson true)] }
 
 def lineJson : Line → Json
   | .other raw _ => Json.mkObj [("opaque", "unterminated"), ("length", toJson raw.length)]
@@ -2004,13 +2015,21 @@ def samples : List Sample := [
   actions "mode_refused" { goal with noBriefAccepted := false } [.exec 1 [4]],
   account "paid_progress" paid history,
   account "end_fences" paid [.command, .body, .revoke] ended,
-  account "top_up_refused" paid [.mint false false],
-  account "early_refused" paid [firstMint, firstMint],
-  account "high_cap_refused" above [firstMint, renewal],
-  account "single_refused" single [firstMint, renewal],
-  account "third_refused" paid [firstMint, renewal, renewal],
+  account "ceiling_progress" ceiling [firstMint],
+  account "excess_refused" excess [firstMint],
+  account "top_up_refused" paid [.mint ⟨7, false⟩ none],
+  account "stale_first_refused" paid [.mint staleRead none],
+  account "stale_renewal_refused" paid (sealedFirst ++ [.mint staleRead (some eligible)]),
+  account "intent_alone_refused" paid [firstMint, renewal],
+  account "early_refused" paid (sealedFirst ++ [renewWith { eligible with expired := false }]),
+  account "changed_refused" paid (sealedFirst ++ [renewWith { eligible with sameTerms := false }]),
+  account "lost_refused" paid (sealedFirst ++ [renewWith { eligible with lostKey := true }]),
+  account "unresolved_refused" paid (sealedFirst ++ [renewWith { eligible with unresolved := true }]),
+  account "high_cap_refused" above (sealedFirst ++ [renewal]),
+  account "single_refused" single (sealedFirst ++ [renewal]),
+  account "third_refused" paid (sealedFirst ++ [renewal, renewal]),
   account "ended_mint_refused" paid [.endWork, firstMint],
-  account "exhaustion_stops" paid [firstMint, .usage false 5000, renewal],
+  account "exhaustion_stops" paid (sealedFirst ++ [.usage false 5000, renewal]),
   device "retirement_progress" (.retire 3 20),
   device "active_refused" (.revoke 3),
   device "add_before_unterminated" (.add 4 ⟨3,30⟩),
