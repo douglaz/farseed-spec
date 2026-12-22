@@ -88,14 +88,14 @@ def PrivEq (a b : Goal) : Prop :=
   | .web text | .ssh text | .reply text => ({ g with context := text :: g.context }, none)
   | .propose op => ({ g with pending := some op }, none)
   | .exec m cmd =>
-    (g, if m ∈ g.bound ∧ g.noBriefAccepted then some (m, cmd) else none)
+    (g, if g.pending = none ∧ m ∈ g.bound ∧ g.noBriefAccepted then some (m, cmd) else none)
 
 @[req "SEC-1"] theorem untrusted_context_noninterference (g : Goal) (input : Input) :
     PrivEq g (goalStep g input).1 ∧
     ∀ m cmd, (goalStep g input).2 = some (m, cmd) →
       m ∈ g.bound ∧ g.noBriefAccepted = true := by
   cases input <;> simp [PrivEq, goalStep]
-  rintro m cmd bound accepted rfl rfl
+  rintro m cmd _ bound accepted rfl rfl
   exact ⟨bound, accepted⟩
 
 @[req "ARC-4"] theorem context_preserves_approvals (g : Goal) (input : Input) :
@@ -353,14 +353,17 @@ def junction : List Bytes := [[2], [1] ++ marker ++ [3]]
     redactBytes [1,2,3] some junction false = .ok ([1] ++ marker ++ [3]) := by decide
 
 def goal : Goal := ⟨[4], [1], true, [], none⟩
-def contextEvents : List Input := [.web [1], .ssh [2], .reply [3], .propose 5, .exec 1 [4]]
+def contextEvents : List Input := [.web [1], .ssh [2], .reply [3], .propose 5]
 
 def goalsAfter (g : Goal) (events : List Input) :=
   events.foldl (fun state e => (goalStep state e).1) g
 
 @[req "ARC-4"] theorem proposal_stays_pending :
     goalsAfter goal contextEvents = ⟨[4], [1], true, [[3],[2],[1]], some 5⟩ ∧
-    (goalStep (goalsAfter goal contextEvents) (.exec 1 [4])).2 = some (1, [4]) := by decide
+    (goalStep (goalsAfter goal contextEvents) (.exec 1 [4])).2 = none := by decide
+
+@[req "SEC-1"] theorem bound_progress :
+    (goalStep goal (.exec 1 [4])).2 = some (1, [4]) := by decide
 
 @[req "SEC-1"] theorem unbound_refused :
     (goalStep goal (.exec 2 [4])).2 = none := by decide

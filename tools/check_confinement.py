@@ -24,6 +24,7 @@ MUTATIONS = [
      "proposal_stays_pending", PRIV),
     ("context := text :: g.context", "context := text :: g.context, bound := []",
      "proposal_stays_pending", PRIV),
+    ("g.pending = none ∧ ", "", "proposal_stays_pending", PRIV),
     ("m ∈ g.bound ∧ g.noBriefAccepted then", "g.noBriefAccepted then", "unbound_refused", PRIV),
     ("∧ g.noBriefAccepted then", "then", "mode_refused", PRIV),
     ("if s.ending then .none else .command", ".command", "end_fences", END),
