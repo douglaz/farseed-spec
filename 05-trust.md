@@ -30,7 +30,7 @@ flowchart LR
     end
     subgraph A["Added by this product — the only tier the design controls"]
         A1[Bundle + publisher]
-        A2["TCP relay and publisher-default<br/>public Nostr discovery"]
+        A2["TCP relay and, where selected,<br/>public Nostr discovery"]
     end
     A -->|"guarded by SEC-10"| GUARD([Grows only when someone decides it should])
     E -->|grows when the world does| WORLD([Not guarded])
@@ -271,15 +271,20 @@ reads it — and it cannot forge an introduction, since it never holds a sender 
 new row.
 
 On the default path its operator is **the publisher**, so the entry is less a new party than
-the publisher's second capability — bundle plus topology — and the trust display names the
-operator. The publisher's seat is a **bootstrap**: the relay is direct-first and minimum-usage
+the publisher's second capability — bundle plus topology. The trust display MUST name the relay's
+operator, using the compiled operator name for the fixed publisher locator (`CHN-19`). For a fixed
+publisher locator, the trust display MUST identify the URL as compiled into the build and state
+that it provides no signed continuity or withdrawal. It MUST state that if the relay moves and
+its former domain stops serving it, older builds lose access to that default until replaced.
+The publisher's seat is a **bootstrap**: the relay is direct-first and minimum-usage
 by design, and the product moves the operator to a relay on a maintained machine of their own
 once one exists. That machine's own bound model then becomes a potential metadata observer,
 priced rather than hidden (`CHN-14`). An external relay still carries management and scans
 of the relay-host machine itself (`CHN-11`); self-hosting does not eliminate that route's
 availability or topology exposure.
 
-CHN-19's compiled discovery set is a separate publisher-default dependency. Its public endpoints
+When the build selects signed discovery, CHN-19's compiled discovery set is a separate
+publisher-default dependency. Its public endpoints
 see the reader's network address, query key and timing, can correlate repeated reads, and can
 withhold or replay signed events within the client's validity and ordering limits. Discovery sends
 no holder pass key, pass index, seed, destination or private notify wrap. The trust display names
@@ -288,9 +293,8 @@ publisher-default discovery, separately from elective notify additions in TRU-E1
 verification limits locator forgery by those endpoints; it does not hide read metadata or
 establish that the newest event was returned. The publisher discovery key can redirect the TCP
 route and therefore who observes its topology; a compromised key does not defeat end-to-end host
-pins or authorize a call. [paid-tcp-relay][relay-source] `OPR-10` says "Every listed TCP URL MUST be operated by
-the same operator and serve the same pass records, destination sets, expiry and retirement state,
-and pacing/window counters." Public discovery is an additional use of the named Nostr-relay party
+pins or authorize a call. For relay-state continuity across advertised URLs, see
+[paid-tcp-relay][relay-source] `OPR-10`. Public discovery is an additional use of the named Nostr-relay party
 class, accounted for here rather than represented as an operator-elected private inbox.
 
 **TRU-A3 — Retired. The coordinator is not a party this product adds.** It was listed because

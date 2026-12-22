@@ -1640,6 +1640,47 @@ control "identifiers: a conformance item with a misspelt tier" "$IDS" \
 
 CITES=tools/check_citations.py
 
+# Weaken one cited MUST, preserving the other requirements and their citations.
+weaken_rule() {
+  python3 - "$@" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+file = Path(sys.argv[1])
+phrase = sys.argv[2]
+pattern = r"\s+".join(re.escape(word) for word in phrase.split())
+mutated, count = re.subn(pattern, lambda m: m[0].replace("MUST", "MAY", 1), file.read_text())
+if count != 1 or "MUST" not in phrase:
+    sys.exit(1)
+file.write_text(mutated)
+PY
+}
+
+control "citations: weakened fixed publisher locator rule" "$CITES" \
+  'weaken_rule 02-channel.md "The build MUST compile one"' \
+  "UNVERIFIED QUOTES" "docs/design/relay-discovery-inputs.md:CHN-19"
+
+control "citations: weakened fixed locator URL validation" "$CITES" \
+  'weaken_rule 02-channel.md "The build MUST reject a"' \
+  "UNVERIFIED QUOTES" "07-conformance.md:CHN-19"
+
+control "citations: weakened retention of blocked publisher locators" "$CITES" \
+  'weaken_rule 02-channel.md "A fixed-locator build MUST keep"' \
+  "UNVERIFIED QUOTES" "07-conformance.md:CHN-19"
+
+control "citations: weakened Restore high-water retention" "$CITES" \
+  'weaken_rule 02-channel.md "Restore MUST apply the signed-record validation"' \
+  "UNVERIFIED QUOTES" "07-conformance.md:CHN-19"
+
+control "citations: weakened fixed locator continuity and withdrawal disclosure" "$CITES" \
+  'weaken_rule 05-trust.md "the trust display MUST identify the URL"' \
+  "UNVERIFIED QUOTES" "07-conformance.md:TRU-A2"
+
+control "citations: weakened fixed locator domain move disclosure" "$CITES" \
+  'weaken_rule 05-trust.md "It MUST state that if the relay moves"' \
+  "UNVERIFIED QUOTES" "07-conformance.md:TRU-A2"
+
 control "citations: a quoted phrase its target never contained" "$CITES" \
   "printf '\n\`STA-24\` says \"a phrase its target never contained anywhere\".\n' >> 00-overview.md" \
   "UNVERIFIED QUOTES" "00-overview.md:STA-24"

@@ -584,7 +584,7 @@ the operator's own maintained machine once one exists. Who runs a relay and what
 one still depends on is stated once in [paid-tcp-relay][relay-source] (`OPR-3`, `OPR-4`, its ADR 0002); this
 requirement is tau-web's decision to adopt that default.
 
-The publisher default is located through CHN-19. Bring-your-own uses an explicitly entered direct
+For the publisher default's locator, see `CHN-19`. Bring-your-own uses an explicitly entered direct
 relay URL, independently of publisher discovery and its availability.
 
 **Publisher-operated hosting profile.** The default MUST run as a pod in the publisher's k3s
@@ -637,7 +637,19 @@ a hostile relay could present its own, have it pinned, and read the session from
 Under `CHN-R6` the relay carries the outer ciphertext of a session pinned out of band, and
 stays a denial of service.
 
-**CHN-19** **Publisher-signed relay discovery.** The build MUST compile the publisher discovery
+**CHN-19** **Publisher-default relay location.** The build MUST select exactly one publisher-default
+mode: a fixed publisher locator or publisher-signed relay discovery.
+
+**Fixed publisher locator.** The build MUST compile one `wss://` TCP relay URL and its operator's
+name from `bundle/relay-locator.toml` at its pinned specification commit. The build MUST reject a
+`url` outside [paid-tcp-relay][relay-source] WIR-14's public base URL form. The build MUST use this
+URL directly as its publisher default, without runtime discovery. Use the compiled URL byte for
+byte for connection binding and for recording a new pass in the direct locator form (`STA-22b`).
+Changing the fixed publisher locator requires a new build. The publisher MUST apply the
+pass-state continuity requirements of [paid-tcp-relay][relay-source] OPR-10 and the pacing
+requirements of DST-3 to a fixed-locator domain move. For the trust display, see `TRU-A2`.
+
+**Publisher-signed relay discovery.** The build MUST compile the publisher discovery
 public key P and a nonempty public Nostr discovery starting set B from
 `bundle/relay-discovery.toml` at its pinned specification commit. P is a lowercase hex BIP-340
 x-only public key. B contains records pairing `wss` Nostr URLs with their operators' names for the
@@ -690,20 +702,27 @@ maximum announcement lifetime is specified here; the residual window lasts until
 signed expiration. The interface MUST not claim otherwise.
 
 Try the selected event's TCP URLs in listed order, with the same holder pass identity and
-admission checks. Pin R for each connection before opening the [paid-tcp-relay][relay-source] `/v2/` request.
+admission checks. List updates and expiration affect future attempts, never retarget an open
+connection.
+
+**Connection binding.** Pin R for each connection before opening the
+[paid-tcp-relay][relay-source] `/v2/` request.
 Before sending AUTH, require the challenge's `relay` to equal R byte for byte, and sign exactly R
 in AUTH's `relay` tag. On mismatch close with 4002 and send no AUTH. Do not follow a redirect to a
-different base URL as discovery. List updates and expiration affect future attempts, never
-retarget an open connection. Explicit BYO and recovered direct locators use the same connection
-binding, independently of P or discovery availability. A newly entered direct URL is normalized to
-WIR-14's WHATWG form before its first recording. Historical direct locators are preserved exactly;
-a nonconforming historical value remains recorded and blocked pending an explicit correction,
-rather than being silently rewritten.
+different base URL. The fixed publisher locator, explicit bring-your-own and recovered direct
+locators use this same binding independently of P or discovery availability. A newly entered
+direct URL is normalized to WIR-14's WHATWG form before its first recording. Historical direct
+locators are preserved exactly. A nonconforming historical value remains recorded and blocked
+pending an explicit correction.
 
-A recovered publisher locator is usable only when its P equals the build pin. A different
-recovered P remains recorded but blocked; do not substitute the build P. Publisher-key rotation
-requires an explicitly chosen build-pin and sheet-locator migration, with pass-state continuity
-checked separately. An announcement cannot rotate P, alter B or reinterpret a direct locator. The
+**Publisher locator recovery and migration.** A recovered `{"publisher":P}` locator is usable only when
+its P equals the discovery build's pin. Keep a different recovered P recorded but blocked, and
+do not substitute the build P. A fixed-locator build MUST keep recovered publisher locators
+recorded and blocked. The fixed default MUST NOT replace a recovered publisher locator. In
+either mode, Restore MUST apply the signed-record validation and high-water merge rules above
+and preserve the resulting records on export. Publisher-key rotation requires an explicitly
+chosen build-pin and sheet-locator migration, with pass-state continuity checked separately.
+An announcement cannot rotate P, alter B or reinterpret a direct locator. The
 migration is not inferred from matching URLs. CHN-19 owns this publisher-key migration condition;
 it is distinct from STA-17's seed Replace. Record the operator's explicit build-pin and
 sheet-locator migration choice, retain the old identity until that migration completes, and export
@@ -711,6 +730,10 @@ the updated locator. Discovery supplies no implicit migration act. Discovery loc
 service: an announcement does not move CHN-18's notify set. A TCP-service move that separates it
 from the same-host Nostr notify service in CHN-9/CHN-18 requires a separate build change to those
 notify rules and inputs.
+
+**Rationale.** A fixed publisher locator avoids a runtime dependency on discovery. If the relay
+moves and its former domain stops serving it, older builds lose access to the fixed default until
+they are replaced. The fixed locator provides neither signed continuity nor signed withdrawal.
 
 **CHN-15** Relay access is **bought, not granted**, and what is bought is recorded against a
 **relay key** the browser derives from the seed (`STA-22`), one per purchase. The model — the
@@ -721,12 +744,11 @@ already implements for the Nostr relay, and the wire with its check order — is
 2026-09-24; `docs/design/relay-protocol-v1.md` is retained as history. What tau-web owns: the
 key derives from the seed and re-derives from the seed plus its exported pass index (`STA-22b`),
 so **nothing bearer is stored** and missing allocation metadata can lose access to paid quota;
-and the operator's own wallet pays the invoice (`ARC-30`, `SEC-13`). The historical `/v1/`
-handshake and check order are carried in Lean under `TauWeb.Relay` (ADR-0032) until the port to
-[paid-tcp-relay][relay-source] lands (T30); that note names the declarations. Those declarations and
+and the operator's own wallet pays the invoice (`ARC-30`, `SEC-13`). The `TauWeb.Relay` declarations
+carry the historical `/v1/` handshake and check order under ADR-0032. Those declarations and
 `relay-witnesses-v1.json` do not certify the `/v2/` additions. The consumer uses `/v2/` for
-CHN-19 connections; shared behavior remains [paid-tcp-relay][relay-source]'s rather than a second wire contract
-here. All references to that set in this specification use merged source revision
+relay connections under `CHN-19`. For shared behavior, see [paid-tcp-relay][relay-source]. All
+references to that set in this specification use merged source revision
 [`49309df54dea3841f3cb1a37527f8d4ec9b5f1ab`](https://github.com/douglaz/paid-tcp-relay/commit/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab).
 The selected wire profile is `/v2/`; `/v1/` and the historical companion remain explicitly scoped
 to v1.
