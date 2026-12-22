@@ -52,8 +52,8 @@ the trace that moved.
 
 | Member | What it holds |
 |---|---|
-| `schema` | `3` for allocation and `6` for authority; `1` for declaration and relay; `10` for dispatch and `7` for pins. A change to any shape below is a new version and a new file name for that module. |
-| `module` | The inventory name, lower-case: `allocation`, `declaration`, `relay`, `dispatch`, `pins` for the host-pin lifecycle, and `authority` for the separate processed-authority file ([Authority schema 6](#authority-schema-6)). |
+| `schema` | `3` for allocation and `6` for authority; `1` for declaration and relay, `2` for confinement; `10` for dispatch and `7` for pins. A change to any shape below is a new version and a new file name for that module. |
+| `module` | The inventory name, lower-case: `allocation`, `declaration`, `relay`, `dispatch`, `pins` for the host-pin lifecycle, `confinement` ([schema 2](#confinement-schema-2)), and `authority` for the separate processed-authority file ([Authority schema 6](#authority-schema-6)). |
 | `namespace` | The Lean namespace the traces' declarations live in. |
 | `bound` | `declaration`, the tagged `bound` the decided property and the emitter share, and its value rendered under the module's own members. Allocation (`TauWeb.Allocation.bound`): `events`, the number, and `alphabet`, the events the enumeration draws from, including the ceremony. Declaration (`TauWeb.Declaration.bound`): `base`, the declaration and machine every case starts from; `presences`, per field, what the field is swept through, `missing` written as that word since a list has no absent member; `observations`, what the machine is made to show for it; `tenancies`. Relay (`TauWeb.Relay.bound`): `events`, the number; `alphabet`; and `start`, the opened connection every trace of the enumeration runs from. Dispatch (`TauWeb.Dispatch.bound`): `events`, the number; `alphabet`; and `start`, the journal every trace runs from, which carries the harness's associations and nothing dispatched. Pins (`TauWeb.Pins.bound`): the same shape; `start` carries one earlier `/rescue/last` snapshot, plus the fixed `planted_senders` list defined below from that starting knowledge and the alphabet. |
 | `witnesses` | The named traces, one per decided witness, in the order the module states them. |
@@ -68,6 +68,36 @@ Both arrays hold traces of one shape:
 | `pair` | Present on a refused-and-admitted pair: `side`, `refused` or `admitted`, and `with`, the other side's declaration. What the comparison expects of each side is ADR-0032's. |
 | `start` | Each trace's complete starting projection. Allocation carries its journal; fresh-seed, exhaustion and retained-lineage starts are selected by the emitted trace. Declaration carries the `declaration`, `machine` and empty `record`. Relay carries `challenge`, parsed `destination`, its `classified` result, `pass` and opened `connection`. Dispatch carries `knowledge`: ordinary association starts, replayed-invalid-disposition starts and exact-contact mapping fixtures are distinguished by the trace itself. Pins carries `knowledge`, with each trace's named `planted_senders`, and `bound.start` supplies its enumeration start. |
 | `steps` | One object per event, in order: `event`, the outcome members for that event kind, and the projection after the step — `journal` for allocation, `record` for declaration, `connection` for relay, `knowledge` for dispatch and for pins. |
+
+## Confinement schema 2
+
+[Confinement](./confinement-witnesses-v2.json) uses named histories only. The longest is
+`TauWeb.Confinement.witnessBound`. The enumeration is empty. Each trace starts independently.
+Identifiers, text and key references are symbolic. Read the projections as follows.
+
+- **Scan** uses prepared synthetic data. In `overlap`, positions two through three and
+  three through four overlap, position five abuts them, and an empty needle is ignored.
+  In `junction`, replacing the middle of three symbols creates another held value spanning
+  both joins. The marked pair changes only the final rescan. The outcome gives release
+  and output length. Parsing and credential enumeration are inputs.
+- **Goal** starts with the approved operations, bound machines and no-brief acceptance.
+  Web, SSH and reply inputs each add a distinct text item. A proposal carries an operation
+  ordinal and exec carries a machine and a fixed sample command. Steps show the updated
+  projection and any command target. The pending proposal withholds the same command that
+  succeeds on the initial projection.
+- **Accounting** uses a fixed choice and account generation. Multiply the cap in hundredths
+  by the scale for the usage unit. Each mint supplies a top-up read with its account
+  generation. Accepted intents retain those reads newest first. A null renewal field
+  requests the initial mint. `seal_first` records a validated, durably sealed first terminal
+  after that intent. Renewal supplies established expiry, agreement with the fixed terms,
+  lost-key status and any unresolved mint or revoke. These observations are inputs to
+  admission. Usage adds a charge to the indicated key. The spend bound assumes issuer
+  enforcement. The release projection distinguishes ordinary work from cleanup.
+- **Device edits** start at classified lines. The opaque fixture is a non-text byte followed
+  by carriage return without line feed. Key and fingerprint ordinals are separate, with
+  fingerprint ten times key in these fixtures. A retirement follows a verified switch.
+  On refusal the projection repeats the input for comparison. This makes no claim about
+  the file after a failed write or readback, or about remote login.
 
 <a id="authority-schema-2"></a>
 <a id="authority-schema-5"></a>

@@ -6,3 +6,4 @@ import TauWeb.Dispatch
 import TauWeb.Pins
 import TauWeb.Render
 import TauWeb.Authority
+import TauWeb.Confinement

@@ -143,6 +143,24 @@ copy provisiond deleted. **Proving selected Rust against the companion** through
 exist and stabilise; an open question needs a closure criterion and "when it seems worth it" is
 not one.
 
+### Confinement — what these checks do not cover
+
+The [confinement checks](../design/witness-file-v1.md#confinement-schema-2) start with
+supplied bytes, authority and classified lines. They leave credential enumeration, field
+selection, binding exclusivity and enforcement through per-machine credentials unchecked.
+Preserving approvals does not establish that the interface distinguishes operation from
+scope approval. A processed End fences ordinary release. Durable End, replay and cleanup
+debt are outside that result. The spend bound assumes issuer enforcement and covers only
+recorded charges. A successful classified edit establishes neither SSH login nor what
+survives a write or readback failure.
+
+Renewal admission uses supplied observations for the first seal, established expiry,
+unchanged terms, and holds. Current clock validity for the new mint, pre-transmission
+rechecks, and withholding ordinary work until the renewed key is usable require separate checks.
+
+Product conformance needs separate evidence. L7b covers the Kani checks, shared redaction
+vectors and comparison of recorded journal traces against the release and accounting oracle.
+
 ## Consequences
 
 `CONTEXT.md` gains the vocabulary, and **witness file**, **bound** and **companion comparison**.
