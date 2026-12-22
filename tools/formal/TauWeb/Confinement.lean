@@ -331,4 +331,111 @@ def RetiresOther (active : Key) : Edit → Prop
         · cases h; exact preserves_other ..
       · cases h; exact preserves_other ..
 
+
+/-! Named histories. All identifiers are symbolic and the byte fixtures are synthetic. -/
+local instance : DecidableEq (Except Unit Bytes)
+  | .ok a, .ok b => decidable_of_iff (a = b) (by simp)
+  | .error _, .error _ => isTrue (by rfl)
+  | .ok _, .error _ | .error _, .ok _ => isFalse (by intro h; contradiction)
+
+def overlap : Bytes := [1,2,3,4,5,6]
+def needles : List Bytes := [[2,3], [3,4], [5], []]
+def junction : List Bytes := [[2], [1] ++ marker ++ [3]]
+
+@[req "SEC-5"] theorem overlap_progress :
+    redactBytes overlap some needles = .ok ([1] ++ marker ++ marker ++ [6]) ∧
+    [2,3] ∈ needles ∧ ([2,3] : Bytes) ≠ [] := by decide
+
+@[req "SEC-5"] theorem junction_refused :
+    redactBytes [1,2,3] some junction = .error () := by decide
+
+@[req "SEC-5"] theorem junction_without_rescan :
+    redactBytes [1,2,3] some junction false = .ok ([1] ++ marker ++ [3]) := by decide
+
+def goal : Goal := ⟨[4], [1], true, [], none⟩
+def contextEvents : List Input := [.web [1], .ssh [2], .reply [3], .propose 5, .exec 1 [4]]
+
+def goalsAfter (g : Goal) (events : List Input) :=
+  events.foldl (fun state e => (goalStep state e).1) g
+
+@[req "ARC-4"] theorem proposal_stays_pending :
+    goalsAfter goal contextEvents = ⟨[4], [1], true, [[3],[2],[1]], some 5⟩ ∧
+    (goalStep (goalsAfter goal contextEvents) (.exec 1 [4])).2 = some (1, [4]) := by decide
+
+@[req "SEC-1"] theorem unbound_refused :
+    (goalStep goal (.exec 2 [4])).2 = none := by decide
+
+@[req "ARC-4"] theorem mode_refused :
+    (goalStep { goal with noBriefAccepted := false } (.exec 1 [4])).2 = none := by decide
+
+def paid : Terms := ⟨5000, 1, true⟩
+def history : List Action := [.mint true false, .command, .body, .usage false 5,
+  .mint true true, .usage true 7, .endWork, .usage false 2]
+def run (t : Terms) (events : List Action) :=
+  events.foldl (fun s e => (advance t s e).1) {}
+
+@[req "ARC-31a"] theorem paid_progress :
+    Reachable paid (run paid history) ∧
+    run paid history = ⟨true, [true, true], 7, 7⟩ := by
+  constructor
+  · let s := Reachable.start (t := paid)
+    have a := Reachable.next (a := .mint true false) s trivial
+    have b := Reachable.next (a := .command) a trivial
+    have c := Reachable.next (a := .body) b trivial
+    have d := Reachable.next (a := .usage false 5) c (by unfold Honored; decide)
+    have e := Reachable.next (a := .mint true true) d trivial
+    have f := Reachable.next (a := .usage true 7) e (by unfold Honored; decide)
+    have g := Reachable.next (a := .endWork) f trivial
+    exact Reachable.next (a := .usage false 2) g (by unfold Honored; decide)
+  · decide
+
+def ended := run paid history
+
+@[req "STA-23"] theorem end_fences :
+    (advance paid ended .command).2 = .none ∧ (advance paid ended .body).2 = .none ∧
+    (advance paid ended .revoke).2 = .cleanup ∧ ended.ending = true := by decide
+
+def firstMint := Action.mint true false
+def renewal := Action.mint true true
+def above := { paid with cap := 5001 }
+def single := { paid with renewal := false }
+
+@[req "ARC-31a"] theorem top_up_refused :
+    (advance paid {} (.mint false false)).2 = .none := by decide
+@[req "ARC-31a"] theorem early_refused :
+    (advance paid (run paid [firstMint]) firstMint).2 = .none := by decide
+@[req "ARC-31a"] theorem high_cap_refused :
+    (advance above (run above [firstMint]) renewal).2 = .none := by decide
+@[req "ARC-31a"] theorem single_refused :
+    (advance single (run single [firstMint]) renewal).2 = .none := by decide
+@[req "ARC-31a"] theorem third_refused :
+    (advance paid (run paid [firstMint, renewal]) renewal).2 = .none := by decide
+@[req "STA-23"] theorem ended_mint_refused :
+    (advance paid (run paid [.endWork]) firstMint).2 = .none := by decide
+@[req "ARC-31a"] theorem exhaustion_stops :
+    (advance paid (run paid [firstMint, .usage false 5000]) renewal).2 = .none := by decide
+
+def activeKey : Key := ⟨1, 10⟩
+def activeLine := Line.tagged activeKey 3 10 true
+def opaqueLine := Line.other [255,13] none
+def file : List Line := [activeLine, .tagged ⟨2,20⟩ 3 20 true, opaqueLine]
+
+@[req "twr-1x04d"] theorem retirement_progress :
+    (∃ x ∈ file, ValidActive activeKey (.retire 3 20) x) ∧
+    RetiresOther activeKey (.retire 3 20) ∧
+    edit activeKey file (.retire 3 20) = some [activeLine, opaqueLine] := by
+  refine ⟨⟨activeLine, by decide, rfl, ?_⟩, by unfold RetiresOther; decide, by decide⟩
+  simp [activeLine, activeKey]
+
+@[req "twr-1x04d"] theorem active_refused :
+    edit activeKey file (.revoke 3) = none := by decide
+
+@[req "twr-1x04d"] theorem add_before_unterminated :
+    edit activeKey file (.add 4 ⟨3,30⟩) = some (.tagged ⟨3,30⟩ 4 30 true :: file) := by decide
+
+@[req "twr-1x04d"] theorem revoke_progress :
+    edit activeKey (.tagged ⟨4,40⟩ 8 40 true :: file) (.revoke 8) = some file := by decide
+
+@[req "STA-23"] def witnessBound : Nat := history.length
+
 end TauWeb.Confinement

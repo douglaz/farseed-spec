@@ -1906,8 +1906,130 @@ def module : Module :=
     refs := boundDecl :: witnesses.filterMap fun t => t.pair.map (·.2) }
 end Authority
 
+namespace Confinement
+open TauWeb.Confinement
+
+def named (n : String) := "TauWeb.Confinement." ++ n
+
+structure Sample where
+  name : String
+  start : Json
+  steps : List Json
+  assumptions : Json := Json.mkObj []
+  pair : Option (Side × String) := none
+
+def event (kind origin : String) (fields : List (String × Json) := []) : Json :=
+  Json.mkObj ([("kind", toJson kind), ("provenance", toJson origin)] ++ fields)
+
+def scan (name fixture : String) (body : Bytes) (held : List Bytes)
+    (rescan := true) (pair : Option (Side × String) := none) : Sample :=
+  let result := (redactBytes body some held rescan).toOption
+  { name, pair, start := Json.mkObj [("fixture", fixture)],
+    assumptions := Json.mkObj [("rescan", toJson rescan), ("fields", "none")],
+    steps := [Json.mkObj [("event", event "scan" "adapter observation"),
+      ("released", toJson result.isSome), ("length", toJson (result.map List.length))]] }
+
+def goalJson (g : Goal) := Json.mkObj [("approvals", toJson g.approvals),
+  ("bound", toJson g.bound), ("no_brief", toJson g.noBriefAccepted),
+  ("pending", toJson g.pending), ("context_entries", toJson g.context.length)]
+
+def inputJson : Input → Json
+  | .web _ => event "web" "adapter observation"
+  | .ssh _ => event "ssh" "adapter observation"
+  | .reply _ => event "reply" "model request"
+  | .propose op => event "propose" "model request" [("operation", toJson op)]
+  | .exec m _ => event "exec" "model request" [("machine", toJson m), ("command", "sample")]
+
+def actions (name : String) (g : Goal) (es : List Input) : Sample :=
+  let steps := es.mapM (m := StateM Goal) fun e => do
+    let (next, issued) := goalStep (← get) e
+    set next
+    return Json.mkObj [("event", inputJson e), ("knowledge", goalJson next),
+      ("issued_to", toJson (issued.map Prod.fst))]
+  { name, start := goalJson g, steps := steps.run' g }
+
+def ledgerJson (s : Ledger) := Json.mkObj [("ending", toJson s.ending),
+  ("top_up_off", toJson s.reads), ("first", toJson s.first), ("second", toJson s.second)]
+
+def actionJson : Action → Json
+  | .mint off ready => event "mint" "local writer decision"
+      [("top_up_off", toJson off), ("expiry_ready", toJson ready)]
+  | .usage k n => event "usage" "adapter observation" [("renewed", toJson k), ("amount", toJson n)]
+  | .endWork => event "end" "operator act"
+  | .command => event "command" "model request"
+  | .body => event "body" "local writer decision"
+  | .revoke => event "revoke" "local writer decision"
+
+def releaseJson : Release → Json
+  | .none => Json.null
+  | .body => "body"
+  | .command => "command"
+  | .cleanup => "cleanup"
+
+def account (name : String) (t : Terms) (es : List Action) (start : Ledger := {}) : Sample :=
+  let steps := es.mapM (m := StateM Ledger) fun e => do
+    let (next, issued) := advance t (← get) e
+    set next
+    return Json.mkObj [("event", actionJson e), ("release", releaseJson issued),
+      ("knowledge", ledgerJson next)]
+  { name, start := ledgerJson start, steps := steps.run' start,
+    assumptions := Json.mkObj [("cap", toJson t.cap), ("scale", toJson t.scale),
+      ("renewal", toJson t.renewal), ("issuer_enforces", toJson true)] }
+
+def lineJson : Line → Json
+  | .other raw _ => Json.mkObj [("opaque", "unterminated"), ("length", toJson raw.length)]
+  | .tagged k l f lf => Json.mkObj [("key", toJson k.id), ("label", toJson l),
+      ("fingerprint", toJson f), ("lf", toJson lf)]
+
+def editJson : Edit → Json
+  | .read => event "read" "operator act"
+  | .add l k => event "add" "operator act" [("label", toJson l), ("key", toJson k.id)]
+  | .revoke l => event "revoke" "operator act" [("label", toJson l)]
+  | .retire l f => event "retire" "local writer decision" [("label", toJson l), ("fingerprint", toJson f)]
+
+def device (name : String) (op : Edit) (lines : List Line := file) : Sample :=
+  let result := edit activeKey lines op
+  { name, start := Json.mkObj [("active", toJson activeKey.id), ("lines", toJson (lines.map lineJson))],
+    assumptions := Json.mkObj [("classified", toJson true), ("readback", toJson true)],
+    steps := [Json.mkObj [("event", editJson op), ("accepted", toJson result.isSome),
+      ("lines", toJson ((result.getD lines).map lineJson))]] }
+
+def samples : List Sample := [
+  scan "overlap_progress" "overlap" overlap needles,
+  scan "junction_refused" "junction" [1,2,3] junction true (some (.refused, named "junction_without_rescan")),
+  scan "junction_without_rescan" "junction" [1,2,3] junction false (some (.admitted, named "junction_refused")),
+  actions "proposal_stays_pending" goal contextEvents,
+  actions "unbound_refused" goal [.exec 2 [4]],
+  actions "mode_refused" { goal with noBriefAccepted := false } [.exec 1 [4]],
+  account "paid_progress" paid history,
+  account "end_fences" paid [.command, .body, .revoke] ended,
+  account "top_up_refused" paid [.mint false false],
+  account "early_refused" paid [firstMint, firstMint],
+  account "high_cap_refused" above [firstMint, renewal],
+  account "single_refused" single [firstMint, renewal],
+  account "third_refused" paid [firstMint, renewal, renewal],
+  account "ended_mint_refused" paid [.endWork, firstMint],
+  account "exhaustion_stops" paid [firstMint, .usage false 5000, renewal],
+  device "retirement_progress" (.retire 3 20),
+  device "active_refused" (.revoke 3),
+  device "add_before_unterminated" (.add 4 ⟨3,30⟩),
+  device "revoke_progress" (.revoke 8) (.tagged ⟨4,40⟩ 8 40 true :: file)]
+
+def module : Module :=
+  let bound := named "witnessBound"
+  let header := Json.mkObj [("declaration", bound), ("events", toJson witnessBound),
+    ("coverage", "named histories only")]
+  let traces := samples.map fun s =>
+    traceJson [named s.name] s.assumptions s.pair s.start s.steps.toArray
+  { name := "confinement", ns := `TauWeb.Confinement,
+    text := fileText "confinement" `TauWeb.Confinement header traces [],
+    named := samples.map (named ·.name), refs := bound :: samples.filterMap (·.pair.map Prod.snd) }
+
+end Confinement
+
 def modules : List Module :=
-  [allocationModule, Declaration.module, Relay.module, Dispatch.module, Pins.module, Authority.module]
+  [allocationModule, Declaration.module, Relay.module, Dispatch.module, Pins.module, Authority.module,
+   Confinement.module]
 
 /-- A statement that binds no variable: a decided proposition about a concrete trace, `let`s
 and non-dependent arrows (`¬P`, `A → B`) included. -/
