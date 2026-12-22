@@ -196,6 +196,18 @@ formal_control_body() {
   fi
 }
 
+# Feed isolated source mutations directly to the elaborator. No writes to the shared cache.
+confinement_controls() {
+  expected=$((expected + 1))
+  if (cd tools/formal && lake env python3 ../check_confinement.py); then
+    passed=$((passed + 1))
+  else
+    echo "::error::formal: confinement controls failed"
+    fail=1
+  fi
+}
+schedule confinement_controls
+
 ALLOC=tools/formal/TauWeb/Allocation.lean
 
 # `lake build` accepts a sorry with a warning; only the gate's axiom walk sees sorryAx.
