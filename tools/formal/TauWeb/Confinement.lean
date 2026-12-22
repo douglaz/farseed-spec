@@ -102,4 +102,107 @@ def PrivEq (a b : Goal) : Prop :=
     (goalStep g input).1.approvals = g.approvals :=
   (untrusted_context_noninterference g input).1.1.symm
 
+
+/-! One confirmed choice, one account generation. Amounts use a common exact scale,
+with caps in hundredths and usage in subdivisions of a hundredth. A mint here is a
+durable intent, so even a lost reply spends its slot. Expiry readiness stands for
+the first sealed key's established expiry with unchanged terms and cleared holds. -/
+structure Terms where
+  cap : Nat
+  scale : Nat
+  renewal : Bool
+
+def Terms.limit (t : Terms) := t.cap * t.scale
+def Terms.renewable (t : Terms) : Bool := t.renewal && t.cap ≤ 5000
+def Terms.slots (t : Terms) : Nat := if t.renewable then 2 else 1
+
+structure Ledger where
+  ending : Bool := false
+  reads : List Bool := [] -- top-up-off evidence recorded with each intent
+  first : Nat := 0
+  second : Nat := 0
+  deriving DecidableEq
+
+inductive Action
+  | mint (off expiryReady : Bool)
+  | command | body | endWork | revoke
+  | usage (renewed : Bool) (amount : Nat)
+  deriving DecidableEq
+
+inductive Release
+  | none | command | body | cleanup
+  deriving DecidableEq
+
+/-- Usage can arrive late, even for the first key after renewal or End.
+Record the actual amount, including an overrun if the issuer failed. -/
+@[req "ARC-31a"] def advance (t : Terms) (s : Ledger) : Action → Ledger × Release
+  | .endWork => ({ s with ending := true }, .none)
+  | .revoke => (s, .cleanup)
+  | .usage false n =>
+    if s.reads.length ≥ 1 then
+      ({ s with first := s.first + n, ending := s.ending || s.first + n ≥ t.limit }, .none)
+    else (s, .none)
+  | .usage true n =>
+    if s.reads.length ≥ 2 then
+      ({ s with second := s.second + n, ending := s.ending || s.second + n ≥ t.limit }, .none)
+    else (s, .none)
+  | .mint off ready =>
+    if !s.ending && off && (s.reads.isEmpty ||
+        (s.reads.length == 1 && t.renewable && ready)) then
+      ({ s with reads := off :: s.reads }, .body)
+    else (s, .none)
+  | .command => (s, if s.ending then .none else .command)
+  | .body => (s, if s.ending then .none else .body)
+
+/-- External contract on each additional charge for an accepted key. -/
+def Honored (t : Terms) (s : Ledger) : Action → Prop
+  | .usage false n => n ≤ t.limit - s.first
+  | .usage true n => n ≤ t.limit - s.second
+  | _ => True
+
+inductive Reachable (t : Terms) : Ledger → Prop
+  | start : Reachable t {}
+  | next {s a} : Reachable t s → Honored t s a → Reachable t (advance t s a).1
+
+def Safe (t : Terms) (s : Ledger) : Prop :=
+  s.reads.length ≤ t.slots ∧ (∀ b ∈ s.reads, b = true) ∧
+  s.first ≤ t.limit ∧ s.second ≤ t.limit ∧ (s.reads.length < 2 → s.second = 0)
+
+@[req "ARC-31a"] theorem ledger_safe {t : Terms} {s : Ledger} (h : Reachable t s) :
+    Safe t s := by
+  induction h with
+  | start => simp [Safe]
+  | @next s a _ paid ih =>
+    rcases ih with ⟨slots, reads, first, second, unused⟩
+    cases a with
+    | mint off ready =>
+      simp only [advance, Bool.and_eq_true, Bool.or_eq_true, List.isEmpty_iff,
+        beq_iff_eq, Safe]
+      split
+      · rename_i ok
+        obtain ⟨⟨_, rfl⟩, empty | ⟨⟨one, can⟩, _⟩⟩ := ok
+        · simp_all [Terms.slots]
+          split <;> decide
+        · simp_all [Terms.slots]
+      · exact ⟨slots, reads, first, second, unused⟩
+    | usage renewed n =>
+      cases renewed <;> simp only [Honored] at paid <;>
+        simp only [advance, Safe] <;> split <;> simp_all <;> omega
+    | _ => exact ⟨slots, reads, first, second, unused⟩
+
+@[req "STA-23"] theorem session_end_stops_egress_and_bounds_spend {t : Terms} {s : Ledger}
+    (h : Reachable t s) (a : Action) :
+    (s.ending = true → (advance t s a).1.ending = true ∧
+      (advance t s a).2 ≠ .command ∧ (advance t s a).2 ≠ .body) ∧
+    s.reads.length ≤ t.slots ∧ (∀ b ∈ s.reads, b = true) ∧
+    s.first + s.second ≤ t.slots * t.limit := by
+  obtain ⟨slots, reads, first, second, unused⟩ := ledger_safe h
+  refine ⟨?_, slots, reads, ?_⟩
+  · intro ending
+    cases a with
+    | usage k _ => cases k <;> simp [advance, ending] <;> split <;> simp_all
+    | _ => simp [advance, ending]
+  · unfold Terms.slots at *
+    split at slots <;> simp_all <;> omega
+
 end TauWeb.Confinement
