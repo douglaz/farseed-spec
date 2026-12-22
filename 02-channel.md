@@ -731,9 +731,9 @@ service: an announcement does not move CHN-18's notify set. A TCP-service move t
 from the same-host Nostr notify service in CHN-9/CHN-18 requires a separate build change to those
 notify rules and inputs.
 
-**Rationale.** A fixed publisher locator avoids a runtime dependency on discovery. A domain move
-breaks older builds that use the fixed locator until they are replaced. The fixed locator provides
-neither signed continuity nor signed withdrawal.
+**Rationale.** A fixed publisher locator avoids a runtime dependency on discovery. If the relay
+moves and its former domain stops serving it, older builds lose access to the fixed default until
+they are replaced. The fixed locator provides neither signed continuity nor signed withdrawal.
 
 **CHN-15** Relay access is **bought, not granted**, and what is bought is recorded against a
 **relay key** the browser derives from the seed (`STA-22`), one per purchase. The model — the

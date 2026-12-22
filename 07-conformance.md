@@ -3286,13 +3286,19 @@ Not pass/fail. Required to be recorded.
 
       Restore a valid sheet carrying a publisher locator and a signed event naming a different
       URL. `CHN-19` says "A fixed-locator build MUST keep recovered publisher locators
-      recorded and blocked". Verify that the compiled default stays selected, the recovered
-      publisher locator stays blocked, and re-export preserves the locator and signed record.
+      recorded and blocked". After Restore, initiate a publisher-default connection and verify
+      that it uses the compiled URL. Separately attempt to connect with the recovered publisher
+      pass and verify refusal before any connection attempt for that pass. Observe no runtime
+      discovery traffic during Restore or either attempt. Verify that re-export preserves the
+      blocked publisher locator and its signed record.
       `CHN-19` says "Restore MUST apply the signed-record validation and high-water merge rules
       above and preserve the resulting records on export". Restore another valid sheet with an
       older signed event for the same publisher and verify that re-export still carries the
-      higher-ranked record. Make the case fail if the recovered URL is used or the retained locator
-      or record is dropped.
+      higher-ranked record. Then attempt to Restore a sheet carrying a newer event for the same
+      publisher with a valid event ID and an invalid signature. Verify that the invalid event is
+      neither merged nor exported and that re-export still carries the previously retained record.
+      Make this case fail when Restore signature validation is disabled. Make the case fail if the
+      recovered URL is used or the retained locator or record is dropped.
 
       **Direct locators in either mode.** Demonstrate explicitly entered bring-your-own without
       a usable publisher default (`CHN-11`). Explicitly convert a version-3 URL as direct even
