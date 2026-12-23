@@ -568,15 +568,20 @@ retained typed operands and the returned-ID presence distinction, not the protec
     | _ => none
 
 /-- Canonical risk record ordinals, ascending in this abstract journal. Display projections
-never enter it. No disposition, later evidence or reference-lifetime event discharges a risk. -/
-@[req "STA-24"] def identityRisks : Journal → Entry → List Nat
-  | [], _ => []
-  | rec :: rest, entry =>
-    let owner := match rec with
-      | .receipt r => if r.returnedWithheld then receiptOwner rest r else none
-      | .quarantined none e => some e
-      | _ => none
-    identityRisks rest entry ++ (if owner.any (· != entry) then [rest.length] else [])
+never enter it. No disposition, later evidence or reference-lifetime event discharges a risk.
+The journal is newest first, so one pass counts the ordinal down from the newest record and
+prepends each risk to those already found, which leaves the oldest at the head. -/
+@[req "STA-24"] def identityRisks (j : Journal) (entry : Entry) : List Nat :=
+  go (j.length - 1) [] j
+where
+  go (ordinal : Nat) (found : List Nat) : Journal → List Nat
+    | [] => found
+    | rec :: rest =>
+      let owner := match rec with
+        | .receipt r => if r.returnedWithheld then receiptOwner rest r else none
+        | .quarantined none e => some e
+        | _ => none
+      go (ordinal - 1) (if owner.any (· != entry) then ordinal :: found else found) rest
 
 /-- Retained qualifying evidence restricts cross-entry admission without resolving a target.
 A quarantined retained literal is evidence even though it supplies no operational mapping. -/
