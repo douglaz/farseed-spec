@@ -819,8 +819,8 @@ disposition is tested against the reading of what came before it. -/
 @[req "STA-24"] def inEffect (p : Params) : Journal → Journal
   | [] => []
   | .disposition d :: rest =>
-    if acceptable p (inEffect p rest) d then .disposition d :: inEffect p rest
-    else inEffect p rest
+    let prior := inEffect p rest
+    if acceptable p prior d then .disposition d :: prior else prior
   | .sessionEnd session :: rest => .sessionEnd session :: inEffect p rest
   | .contactMapping t v :: rest => .contactMapping t v :: inEffect p rest
   | .deleted v :: rest => .deleted v :: inEffect p rest
@@ -943,11 +943,13 @@ restricts nothing, which is the disposition read as unrestricted dispatch. -/
 @[req "STA-24"] def restricted (p : Params) (j : Journal) (r : Resource) (k : Kind) :
     Option Continuation :=
   if !p.dispositionBindsContinuation then none
-  else match standing p j r with
+  else
+    let eff := inEffect p j
+    match standingIn p r eff with
     | none => none
     | some s =>
       if stops p s.1.continuation k
-         || (reaches p (inEffect p j) s k && !permits p (inEffect p j) s k)
+         || (reaches p eff s k && !permits p eff s k)
       then some s.1.continuation else none
 
 /-- The continuation in force over a resource: the standing disposition's, where one stands. -/
@@ -1360,6 +1362,7 @@ theorem restricted_none (p : Params) (j : Journal) (r : Resource) (k : Kind)
     (hs : standing p j r = some s) (h : restricted p j r k = none) :
     stops p s.1.continuation k = false ∧
     (reaches p (inEffect p j) s k = true → permits p (inEffect p j) s k = true) := by
+  rw [standing] at hs
   simp only [restricted, hb, hs, Bool.not_true, Bool.false_eq_true, if_false] at h
   split at h
   · exact nomatch h
@@ -1417,7 +1420,8 @@ within any disposition's reach, and the destructive stop is on `exec` and `deliv
   · unfold restricted
     split
     · rfl
-    · split
+    · dsimp only
+      split
       · rfl
       · simp [stops, reaches, hp, hread, hinf]
 
