@@ -27,7 +27,7 @@ getrandom = { version = "0.4", features = ["wasm_js"] }
 ring = { version = "0.17", features = ["wasm32_unknown_unknown_js"] }
 console_error_panic_hook = "0.1"
 
-russh = { version = "0.63", default-features = false, features = ["ring"], optional = true }
+russh = { version = "0.65", default-features = false, features = ["ring"], optional = true }
 hex = { version = "0.4", optional = true }
 
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging"], optional = true }
