@@ -774,7 +774,7 @@ carry the historical `/v1/` handshake and check order under ADR-0032. Those decl
 `relay-witnesses-v1.json` do not certify the `/v2/` additions. The consumer uses `/v2/` for
 relay connections under `CHN-19`. For shared behavior, see [paid-tcp-relay][relay-source]. All
 references to that set in this specification use merged source revision
-[`49309df54dea3841f3cb1a37527f8d4ec9b5f1ab`](https://github.com/douglaz/paid-tcp-relay/commit/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab).
+[`a32fe8de0a9a972d161221ea606fcee1ba0f3c97`](https://github.com/douglaz/paid-tcp-relay/commit/a32fe8de0a9a972d161221ea606fcee1ba0f3c97).
 The selected wire profile is `/v2/`; `/v1/` and the historical companion remain explicitly scoped
 to v1.
 
@@ -988,4 +988,4 @@ machine's **bound model** has box-plane reach over whatever the relay retains, s
 relay-install brief adopts [paid-tcp-relay][relay-source] OPR-5, and the trust display prices
 the host machine's model as a potential metadata observer regardless.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97

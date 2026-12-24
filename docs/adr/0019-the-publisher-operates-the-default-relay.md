@@ -131,4 +131,4 @@ coverage and source privilege, see `ARC-41`. For admission evidence, see `CNF-11
 evidence introduction in `07-conformance.md`. For shared behavior and its rationale, see
 [paid-tcp-relay][relay-source] DST-2–DST-7, OPR-5 and its ADR 0005.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97

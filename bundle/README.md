@@ -31,7 +31,7 @@ See the [relay input schemas and templates](../docs/design/relay-discovery-input
 The fixed locator is included above. Validate publisher relay inputs under `CHN-19`.
 For bring-your-own, see `CHN-11`.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97
 
 The CORS probe table includes LNVPS `/api/v1/vm` with requested POST and
 `/api/v1/account` with requested PATCH, alongside the existing inference and Robot routes.

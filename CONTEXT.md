@@ -845,4 +845,4 @@ What we don't do is *pretend* otherwise. A tenant that needs the AI kept away fr
 designs its procedure for that, like btc-policy sealing its nodes. Everywhere else we minimize
 what the model can reach and count what's left.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97

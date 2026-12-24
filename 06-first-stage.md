@@ -745,4 +745,4 @@ those was a silent failure once. And a brief distinguishes **resuming** an inter
 install (`ARC-10`, `STG-12`: inspect what is there and continue) from this rung's
 **reinstall**, which wipes: the rehearsal's recipe only knew how to wipe.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97

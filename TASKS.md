@@ -769,4 +769,4 @@ implementation/tenant evidence, not claims that the harness already exists.
 - [x] **T20 — What the first stage does not test.** `STG-18`: acquisition, relay enrolment,
       inference funding, and a phone-only operator getting started at all.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97

@@ -2118,4 +2118,4 @@ implementation option. ADR-0046 records the rejected inheritance shim.
 **ARC-34** Continuous integration MUST run the CORS probe on every push, because browser
 reachability is an external dependency that can regress silently.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97

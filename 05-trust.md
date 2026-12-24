@@ -319,4 +319,4 @@ The party that would otherwise pick every entry in the elective tier and hold th
 besides: **the service operator.** That is the whole of the claim. It is a smaller claim than
 "trustless" and it is one that survives contact with the regress above.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97

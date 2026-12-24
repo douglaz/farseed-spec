@@ -32,4 +32,4 @@ nostr_relays = [
 
 For starting-set and notify-input authority, see `CHN-19` and `SEC-8`.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97

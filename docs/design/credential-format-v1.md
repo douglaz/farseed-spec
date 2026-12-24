@@ -1007,4 +1007,4 @@ version 10 without changing any pin or provenance. A reader that predates versio
 unknown payload; do not down-convert by relabelling the route. A historical pin with either attest route
 records that its introduction was consumed; import reconstructs that state even when the pin is retired.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97

@@ -230,4 +230,4 @@ For derivation and the encryption envelope, see `STA-22a` and that companion.
 For `/v2/` conformance, see `CNF-87`. For the historical formal module's proof scope, see
 `CHN-15` and ADR-0032; for its port, see `T30`.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97

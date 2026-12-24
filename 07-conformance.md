@@ -3477,4 +3477,4 @@ Every BLOCKING addition must name an irreversible family: escaped secret, crosse
 destroyed data or money out. Tier labels and applicability are separate: a federation blocker
 can remain deferred while an LNVPS-path PRE-SCALE behavior is required by that path.
 
-[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
+[relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/a32fe8de0a9a972d161221ea606fcee1ba0f3c97
