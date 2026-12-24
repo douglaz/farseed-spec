@@ -1531,19 +1531,20 @@ in-setup replacement rung stopped even when its setup is later abandoned, see `S
 [`docs/tenants/btc-policy/profile.md`](./docs/tenants/btc-policy/profile.md), slot
 "Delivery declaration" (ADR-0030). The identifier is kept so existing references resolve.
 
-**ARC-41** For a recorded destination eligible under [paid-tcp-relay][relay-source] DST-4,
-the relay-side view of a machine MUST **equal** the world's, and equality has two sides. The
-firewall MUST NOT privilege the relay's source addresses — no allowlist, no relay-only port —
-because a privileged source makes that view larger than the world's. This includes a co-tenant's
+**ARC-41** An equal-view claim for a recorded destination requires the relay-side view of the
+machine to match the world's. The firewall MUST NOT privilege the relay's source addresses — no
+allowlist, no relay-only port — because a privileged source makes that view larger than the
+world's. This includes a co-tenant's
 allowlist of a shared relay egress source; disclosure does not make that source unprivileged.
-And the relay MUST NOT narrow eligible destinations to selected ports. For the any-port rule,
-see DST-2 and `CHN-16`; for the scanner's no-access argument, see `ARC-26`.
+For eligibility and reachability, see [paid-tcp-relay][relay-source] DST-2 and DST-4 and the
+publisher hosting profile in `CHN-11`. For the scanner's no-access argument, see `ARC-26`.
 
-A self-address or profile-environment exclusion is unavailable coverage, never closed ports or
-successful outside-in verification. Management/scanning of an excluded target MUST use an
-eligible external route demonstrated before any equal-view claim. Missing destination-family
-reachability is also unavailable coverage, never a successful scan. Both-family classification
-and refusal do not establish deployed reachability. `CHN-11` owns the publisher hosting profile.
+Self-address or profile-environment exclusions, policy-port refusals and missing destination
+families MUST be reported as unavailable coverage. The report MUST NOT count that coverage as
+closed ports or successful outside-in verification. Management or scanning of an excluded
+target MUST use an eligible external route. Demonstrate an eligible external route for any
+omitted coverage before making an equal-view claim. Address classification in
+both families establishes only policy eligibility; demonstrate reachability separately.
 
 **One accepted narrowing, with numbers.** OpenSSH since 9.8 penalises a source address that
 misbehaves: 1 s for a connection closed before authentication, 5 s for a refused key,

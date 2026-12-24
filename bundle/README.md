@@ -15,11 +15,12 @@ the external-content boundary, see `CHN-19` and `SEC-8`.
 | `timing.toml` | Every cadence and timeout the ceremony uses, by name; the relay's moved to [paid-tcp-relay][relay-source] on 2026-09-24 | `STG-20`, `CNF-80` |
 | `lockdown.toml` | The fixed lockdown checks, the delivery reads, the machine-class question and the declaration rendering | `ARC-17`, `ARC-36a`, `ARC-39`, `ARC-43`, `OPN-14`, `CNF-49`–`CNF-53`, `CNF-99`, `CNF-100`, `CNF-103` |
 | `cors-probe.sh` | The browser-route facts per route, asserted on headers | `ARC-34`, `CNF-4` |
+| `relay-locator.toml` | The publisher-default relay URL and operator name for fixed-locator builds | `CHN-19` |
 
 Tenant profiles stay in `docs/tenants/`, briefs in `docs/briefs/` and under each tenant; the
 build compiles those in too.
 
-## Publisher relay input templates
+## Publisher relay inputs
 
 - `relay-locator.toml` has two top-level strings, `url` for one `wss://` TCP relay URL and
   `operator` for its nonempty operator name.
@@ -27,8 +28,8 @@ build compiles those in too.
   `{ url, operator }` entries.
 
 See the [relay input schemas and templates](../docs/design/relay-discovery-inputs.md).
-Select and validate deployment values under `CHN-19` before adding a usable file
-with its inventory row. For bring-your-own, see `CHN-11`.
+The fixed locator is included above. Validate publisher relay inputs under `CHN-19`.
+For bring-your-own, see `CHN-11`.
 
 [relay-source]: https://github.com/douglaz/paid-tcp-relay/tree/49309df54dea3841f3cb1a37527f8d4ec9b5f1ab
 

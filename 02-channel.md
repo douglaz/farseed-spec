@@ -587,36 +587,59 @@ requirement is tau-web's decision to adopt that default.
 For the publisher default's locator, see `CHN-19`. Bring-your-own uses an explicitly entered direct
 relay URL, independently of publisher discovery and its availability.
 
-**Publisher-operated hosting profile.** The default MUST run as a pod in the publisher's k3s
-cluster, on a separate domain whose name remains unselected. TLS MUST terminate in the relay
+**Publisher-operated hosting profile.** The default MUST run as a pod in the publisher's shared
+k3s cluster, at the separate origin in `bundle/relay-locator.toml`. TLS MUST terminate in the relay
 process, reached through end-to-end L4 TLS passthrough or a dedicated public port. A dedicated
 port alone establishes neither termination location nor absence of logs. No destination-logging
 proxy or traffic/logging sidecar is permitted. The admitted pod/init configuration, forwarding
 path, operator-controlled host collectors and retention surfaces are all in scope. For the
 shared operated-path privacy and WSS rules, see [paid-tcp-relay][relay-source] OPR-5 and OPR-8;
-for their demonstrations, see its CNF-16 and CNF-19. This profile adopts OPR-5 without an
-additional retained-state allowance.
+for their demonstrations, see its CNF-16 and CNF-19. The publisher adopts OPR-5 in full.
+
+**Tunnel coverage.** This profile limits the general reachability in DST-2 to eligible public
+IPv4 destinations on TCP/22 (SSH). IPv6 has no tunnel route. Destination records remain
+host-scoped. The relay MUST refuse a tunnel port outside the declared policy with `port-policy`.
+For DNS names it MUST check all A and AAAA answers under DST-4 and DST-5 before selecting a
+permitted IPv4 answer. If all answers pass the address checks and only IPv6 is available, or an
+otherwise eligible IPv6 literal is requested, the relay MUST refuse with `ipv6-unavailable`.
+DNS admission MUST fail closed with `lookup-failed` for a lookup failure, `resolver-unavailable`
+for unavailable resolver transport, `resolver-timeout` for a resolution timeout, or
+`dnssec-failed` for a DNSSEC validation failure. This profile extends the `/v2/` admission
+reasons in WIR-7 with these port, family and resolver reasons. Use the WIR-7 refusal frame and
+close with 1008 before any destination dial. For reporting unavailable coverage, see `ARC-41`.
 
 The publisher MUST adopt the `/v2/` DST-4 environment-exclusion mechanism for cluster pod/service
 ranges, node/control-plane/metadata addresses and shared-host services, including globally routed
 addresses. Declare the actual addresses/ranges, keep their required inventory complete and
 current, and exclude whole destination hosts. For the shared self-address inventory and
-registration/every-dial enforcement, see DST-4; for address resolution, see DST-5. An excluded
-target MUST be shown as unavailable coverage, never as closed ports or a successful outside-in
-verification. For external-route demonstrations, source privilege and equal-view claims, see
-`ARC-41`.
+registration/every-dial enforcement, see DST-4. For external-route demonstrations, source
+privilege and equal-view claims, see `ARC-41`.
 
-This publisher profile MUST enforce an independent workload-selecting egress barrier against
-non-global, self and declared environment tunnel routes in both address families, preserving
-arbitrary ports to eligible public destinations. The only permitted forbidden TCP exception is
-one precisely declared private resolver endpoint on TCP port 53. Declare its exact address,
-protocol, port and whether the tunnel connector's network identity can use it. When usable by
-that identity, this exact route is **outside the egress-policy second wall**; never claim
-universal independent denial or call the exception safe merely because it serves DNS. No broad
-private-subnet, neighboring-address, other-port or all-port exception is permitted. This
-exception never authorizes a tunnel destination; for relay-side eligibility, see DST-4 and
-DST-5. For shared barrier coverage and exception accounting, see DST-7. A policy object alone
-establishes no enforcement.
+**Independent egress barrier.** The single relay process in the publisher pod MUST be subject to
+an independent workload-selecting port and address barrier enforcing the tunnel coverage and
+destination exclusions above, with these infrastructure flows outside its guarantee:
+
+| Workload and purpose | Eligible endpoint | Transport |
+|---|---|---|
+| Relay process to its local resolver | IPv4 loopback resolver | TCP/1053 |
+| Recursive resolver for public DNS | Public IPv4 DNS endpoints | UDP/53 and TCP/53 |
+| Relay process for Lightning invoice operations and node state | One fixed LND IPv4 endpoint | TCP/10009 |
+
+The publisher MUST publish a deployment declaration giving each flow's exact endpoint or eligible
+range, transport, port and workload identity, including the exact LND address and port.
+The loopback resolver and LND endpoint are reachable under the relay pod's network identity.
+The publisher MUST identify which flows that identity can reach and exclude those flows from
+its independent-denial claim. It MUST demonstrate effective barrier coverage, host and node
+exceptions, and routing and NAT in both address families, including absent IPv6 routing.
+A policy template alone establishes no deployed enforcement. See DST-7 for the shared barrier.
+
+The relay MUST authenticate the LND gRPC peer with a TLS pin and use a credential limited to
+creating and looking up invoices and reading node state. The relay MUST reject the loopback
+resolver, the fixed LND address and all addresses in its Service CIDR at registration and
+every dial, regardless of port. It MUST reserve the declared DNS transport on port 53 for
+infrastructure and refuse TCP/53 for sessions, including any port-specific registration and
+every dial. An infrastructure exception grants no tunnel permission. The LND exception covers
+only the declared address and port.
 
 Admission of the publisher default requires `CNF-113`, including effective deployment evidence;
 source inspection and isolated results alone cannot admit it. This hosting profile does not
@@ -763,15 +786,14 @@ destination set, which `CHN-13` already prices.
 ([paid-tcp-relay][relay-source] `PAS-4`, `DST-1`, moved 2026-09-24). A pass is bought before the machines exist,
 so its destination list grows as the operator creates them — the moment the relay learns
 topology, already priced at `CHN-13` — and recording a destination requires the relay key's
-signature, so nobody but the key holder can widen a pass. For reachability,
-[paid-tcp-relay][relay-source] DST-2 says "A recorded destination eligible under DST-4 is
-reachable on **any port**, never on one port alone (`ADR-0003`)." For equal-view claims and
-unavailable coverage, see `ARC-41`; for surface scans, see `ARC-26`. The record is read at the
-host and not at the port, as
-`TauWeb.Relay.recorded` (ADR-0032) carries it until T30; `TauWeb.Relay.recorded_any_port` and
-`TauWeb.Relay.unrecorded_destination_refused` are that reading and its refusal. A revoked pass
-closes its live connections and refuses new ones (`PAS-5`), which is the teardown rule `CNF-60`
-was waiting for. For revocation's rationale, see that set's ADR 0003; for eligible-target
+signature, so nobody but the key holder can widen a pass. For reachability, see
+[paid-tcp-relay][relay-source] DST-2 and the publisher hosting profile in `CHN-11`. For equal-view
+claims and unavailable coverage, see `ARC-41`; for surface scans, see `ARC-26`. The record is
+host-scoped. `TauWeb.Relay.recorded` (ADR-0032) carries the historical v1 record until T30;
+`TauWeb.Relay.recorded_any_port` and `TauWeb.Relay.unrecorded_destination_refused` are that
+reading and its refusal. A revoked pass closes its live connections and refuses new ones
+(`PAS-5`), which is the teardown rule `CNF-60` was waiting for. For revocation's rationale,
+see that set's ADR 0003; for eligible-target
 equality and unavailable coverage, see `ARC-41`.
 
 **The ordinary install ceremony's destinations** (`STG-4`;
@@ -808,8 +830,8 @@ deciding the relay key's cloud-plane classification. Its operator approval MUST
 name the affected pass, concrete host, purpose and source, and, for a server host,
 its relation to the approved machine entry, except that an advance approval below
 names the facts its paragraph lists in place of the concrete host and source read.
-It MUST show that recording authorizes
-the host on the shared any-port terms, not only the port used for that purpose.
+It MUST show the host-wide scope of the record and the applicable relay coverage
+([paid-tcp-relay][relay-source] DST-2 and `CHN-11`).
 One approval MAY cover additions whose concrete hosts and sources are already
 known; a server host learned later requires approval of that concrete addition,
 unless the setup approval authorized its addition in advance.
@@ -825,7 +847,7 @@ signed addition of the server host that the server-specific Robot read above lat
 returns for that entry's immutable server number. That advance approval MUST name the
 affected pass, the purpose, the approved machine entry and its server number, and
 that the host is not yet known and will come only from that read. It MUST show
-that recording authorizes the resolved host on the shared any-port terms. It
+the same record scope and relay coverage as an ordinary addition. It
 authorizes one addition, to that pass for that purpose, of the host carried by a
 matching read for that entry journaled under the source rule above. A second
 addition, or a different server, pass, purpose or host-wide terms, requires

@@ -266,12 +266,11 @@ abbrev Key := Nat
 
 /-- A pass as the checks read it. `CHN-16` makes the recorded set a member and not a second
 store: "A pass's **destination record is the authorization**, not a separate system." It is a
-list of hosts and not of host-and-port pairs, because "A recorded destination is reachable on
-any port, not on the SSH port alone". `live` is "unexpired and not revoked" — the expiry is a
-timer, so what the checks read is the flag. `paced` is "the pass's pacing and window cap", keyed
-at the host like the record: `CHN-16` makes pacing "the same per-target limit" and "what makes a
-wide port range useless as a scanning service", which a budget per host and port would hand back
-one port at a time. -/
+list of hosts, so record membership is independent of the requested port. `live` is "unexpired
+and not revoked" — expiry is a timer, so the checks read the flag. `paced` is "the pass's pacing
+and window cap", keyed at the host like the record: `CHN-16` makes pacing "the same per-target
+limit" and "what makes a wide port range useless as a scanning service", which a budget per
+host and port would hand back one port at a time. -/
 structure Pass where
   hosts : List Host
   live : Bool
@@ -280,10 +279,8 @@ structure Pass where
 /-- `CHN-16`'s check: the record is read at the host. -/
 @[req "CHN-16"] def recorded (p : Pass) (d : Destination) : Bool := p.hosts.contains d.host
 
-/-- "A recorded destination is reachable on any port, not on the SSH port alone" (`CHN-16`): two
-destinations differing only in their port are recorded or unrecorded together, so a relay cannot
-forward one port of a recorded host and refuse the rest — the check that cannot fail `ARC-41`
-prices. -/
+/-- In the historical v1 companion, two destinations differing only in their port have the same
+record membership (`CHN-16`). The publisher's v2 port policy is outside this membership check. -/
 @[req "CHN-16"] theorem recorded_any_port (p : Pass) (h : Host) (m n : Nat) :
     recorded p ⟨h, m⟩ = recorded p ⟨h, n⟩ := rfl
 

@@ -6,8 +6,9 @@ For build selection, see `CHN-19`. The templates below use placeholders.
 
 `CHN-19` says "The build MUST compile one `wss://` TCP relay URL and its operator's
 name from `bundle/relay-locator.toml` at its pinned specification commit."
-The file has exactly two top-level string fields, `url` and `operator`. For `url` validation,
-see `CHN-19`. `operator` is the nonempty operator name. For the trust display, see `TRU-A2`.
+The [bundled fixed locator](../../bundle/relay-locator.toml) has exactly two top-level string
+fields, `url` and `operator`. For `url` validation, see `CHN-19`. `operator` is the nonempty
+operator name. For the trust display, see `TRU-A2`.
 
 ```toml
 url = "wss://<TCP relay endpoint>/"
