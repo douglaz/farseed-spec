@@ -588,7 +588,9 @@ For the publisher default's locator, see `CHN-19`. Bring-your-own uses an explic
 relay URL, independently of publisher discovery and its availability.
 
 **Publisher-operated hosting profile.** The default MUST run as a pod in the publisher's shared
-k3s cluster, at the separate origin in `bundle/relay-locator.toml`. TLS MUST terminate in the relay
+k3s cluster, at an origin separate from the app's. In a fixed-locator build that origin is the one
+in `bundle/relay-locator.toml`; in a discovery build the selected signed origins take its place
+(`CHN-19`), and each one meets this profile. TLS MUST terminate in the relay
 process, reached through end-to-end L4 TLS passthrough or a dedicated public port. A dedicated
 port alone establishes neither termination location nor absence of logs. No destination-logging
 proxy or traffic/logging sidecar is permitted. The admitted pod/init configuration, forwarding
@@ -596,17 +598,16 @@ path, operator-controlled host collectors and retention surfaces are all in scop
 shared operated-path privacy and WSS rules, see [paid-tcp-relay][relay-source] OPR-5 and OPR-8;
 for their demonstrations, see its CNF-16 and CNF-19. The publisher adopts OPR-5 in full.
 
-**Tunnel coverage.** This profile limits the general reachability in DST-2 to eligible public
-IPv4 destinations on TCP/22 (SSH). IPv6 has no tunnel route. Destination records remain
-host-scoped. The relay MUST refuse a tunnel port outside the declared policy with `port-policy`.
-For DNS names it MUST check all A and AAAA answers under DST-4 and DST-5 before selecting a
-permitted IPv4 answer. If all answers pass the address checks and only IPv6 is available, or an
-otherwise eligible IPv6 literal is requested, the relay MUST refuse with `ipv6-unavailable`.
-DNS admission MUST fail closed with `lookup-failed` for a lookup failure, `resolver-unavailable`
-for unavailable resolver transport, `resolver-timeout` for a resolution timeout, or
-`dnssec-failed` for a DNSSEC validation failure. This profile extends the `/v2/` admission
-reasons in WIR-7 with these port, family and resolver reasons. Use the WIR-7 refusal frame and
-close with 1008 before any destination dial. For reporting unavailable coverage, see `ARC-41`.
+**Tunnel coverage.** Under [paid-tcp-relay][relay-source] DST-2 this profile declares a narrower
+coverage: TCP/22 (SSH) over IPv4. It carries no IPv6. For the record's scope, the refusal of an
+uncovered port or family and its reason, see DST-2; for reporting, see `ARC-41`. For a DNS name
+the relay MUST check all A and AAAA answers under DST-4 and DST-5 before it selects an IPv4
+answer. A lookup that fails, times out, fails DNSSEC validation or returns no address leaves
+nothing that DST-4 can admit, so the relay MUST refuse it before any dial, in a tunnel with
+`address`. When it refuses to record a destination, the relay SHOULD name the exact cause.
+
+An operator who needs another port or IPv6 enters a relay that covers it. This includes the
+dedicated path, whose vendor calls ride the tunnel on the vendor's HTTPS port (`STG-3a`).
 
 The publisher MUST adopt the `/v2/` DST-4 environment-exclusion mechanism for cluster pod/service
 ranges, node/control-plane/metadata addresses and shared-host services, including globally routed
@@ -625,8 +626,9 @@ destination exclusions above, with these infrastructure flows outside its guaran
 | Recursive resolver for public DNS | Public IPv4 DNS endpoints | UDP/53 and TCP/53 |
 | Relay process for Lightning invoice operations and node state | One fixed LND IPv4 endpoint | TCP/10009 |
 
-The publisher MUST publish a deployment declaration giving each flow's exact endpoint or eligible
-range, transport, port and workload identity, including the exact LND address and port.
+The publisher MUST keep a deployment declaration giving each flow's exact endpoint or eligible
+range, transport, port and workload identity, as admission evidence that is not public. The
+public declaration names the flows as in this table, without internal addresses.
 The loopback resolver and LND endpoint are reachable under the relay pod's network identity.
 The publisher MUST identify which flows that identity can reach and exclude those flows from
 its independent-denial claim. It MUST demonstrate effective barrier coverage, host and node

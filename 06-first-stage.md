@@ -350,7 +350,9 @@ paths and their gates* says which of them gate the LNVPS path.
 headers at all, so no browser origin can read its responses (`CHN-R1`, verified 2026-08-31).
 The typed adapter therefore opens a TLS session inside the browser, pinned to Robot's issuing
 authority, and carries it over the relay as ciphertext (`CHN-12a`). The relay learns a
-destination and nothing else, and no trusted party is added.
+destination and nothing else, and no trusted party is added. The relay used here must cover the
+vendor's HTTPS port. The publisher default does not (`CHN-11`), so the operator enters one that
+does.
 
 This is a prerequisite the dedicated path did not previously have; it gated as `OPN-21` until the spike
 of 2026-09-07 closed it, and `CNF-62` carries it for the real build.

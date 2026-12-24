@@ -1210,9 +1210,9 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       without a new destination-addition approval, subject to all other admission
       checks. These cases select no recording wire or reconciliation predicate.
       The provenance-before-dial cases apply to pre-recorded passes as well.
-      `CNF-58` includes "an unrelated eligible public target on SSH and other
-      ports"; keep that case. These are consumer source/admission checks, not
-      relay-side ownership enforcement.
+      Keep the unrelated eligible public target of `CNF-58`, on the ports that the selected
+      relay covers. These are consumer source/admission checks, not relay-side ownership
+      enforcement.
 - [ ] **CNF-23 · BLOCKING** A first contact with neither a stored pin nor an unconsumed attest
       certificate authority inside its deadline (`CHN-R5a`) is **refused through the relay**
       (`CHN-R4`, `CHN-2`). Verified by offering a machine with no pin, no unconsumed `CHN-R5a`
@@ -3356,24 +3356,29 @@ Not pass/fail. Required to be recorded.
 
       Demonstrate shared CNF-14 with complete current self and declared environment
       inventories: pod/workload, underlying node, service/public front door, pod/service
-      ranges, control-plane/metadata and shared-host services, including public addresses
-      and both families. Include missing/stale/incomplete required inventory refusal,
-      registration and every-dial checks, changed queued-dial inventory and DNS/normalized forms.
-      Exercise the loopback resolver, fixed LND address and other addresses in its Service CIDR
-      as literal and resolved targets. Verify address refusal at registration and every dial,
-      including attempts using the permitted SSH port.
+      ranges, control-plane/metadata and shared-host services, including public addresses and
+      both families. Refuse a missing, stale, invalid or empty inventory. The relay cannot
+      know what an inventory leaves out: as admission evidence, compare it entry by entry with
+      the deployment's own addresses, and show that the comparison fails when a required entry
+      is removed from an otherwise valid file. Include registration and every-dial checks,
+      changed queued-dial inventory and DNS/normalized forms. Exercise the loopback resolver,
+      fixed LND address and other addresses in its Service CIDR as literal and resolved
+      targets. Verify address refusal at registration and every dial, including attempts using
+      the permitted SSH port.
 
       Demonstrate public IPv4 SSH to an eligible recorded host and refusal of an unrecorded
-      host. For an eligible recorded host, exercise TCP/53 and another forbidden port and expect
-      `port-policy`. If registration accepts a port argument, exercise those refusals there too.
-      Expect `ipv6-unavailable` for an eligible public IPv6 literal and a hostname
-      with only eligible AAAA answers. Exercise valid mixed A/AAAA answers with an IPv4 success,
-      and mixed answers containing a forbidden address in either family with address refusal.
-      Demonstrate `lookup-failed`, `resolver-unavailable`, `resolver-timeout` and `dnssec-failed`
-      independently. For each tunnel refusal, check the refusal frame, close code and absence of
-      a destination dial. Verify unavailable-coverage reporting and withhold an equal-view claim
-      until an eligible external route for any omitted coverage is demonstrated. Include the
-      source-privilege refusal of an equal-view claim (`ARC-41`).
+      host. For an eligible recorded host, exercise TCP/53 and another forbidden port and
+      expect `address`. Show that recording refuses an eligible public IPv6 literal and a
+      hostname with only eligible AAAA answers. For the tunnel's own refusal of both, seed the
+      pass record in an isolated relay, since recording would never admit them. Exercise valid
+      mixed A/AAAA answers with an IPv4 success, and mixed answers containing a forbidden
+      address in either family with address refusal. Demonstrate a failed lookup, a name
+      without addresses, an unavailable resolver, a timeout and a DNSSEC failure
+      independently, at recording and in a tunnel. For each tunnel refusal, check the refusal
+      frame, close code and absence of a destination dial. Verify unavailable-coverage
+      reporting and withhold an equal-view claim until an eligible external route for any
+      omitted coverage is demonstrated. Include the source-privilege refusal of an equal-view
+      claim (`ARC-41`).
 
       Test the independent workload-selecting barrier from the selected workload's network
       identity in isolation from the application checks. Exercise allowed public SSH and denied
