@@ -8,8 +8,6 @@ def released := (redactBytes [1] some []).toOption.getD []
 def original := run single [firstMint]
 def over := Action.usage false 5001
 def keys (xs : List Line) := xs.filterMap Line.key
-def removed (xs : List Line) := (edit activeKey xs (.retire 3 10)).getD []
-def malformed := [Line.tagged activeKey 3 20 true]
 
 theorem member_required :
     [1] ∈ ([] : List Bytes) →
@@ -33,12 +31,3 @@ theorem issuer_required :
 theorem present_required :
     activeKey ∈ keys [] →
     activeKey ∈ keys ((edit activeKey [] .read).getD []) := by decide
-
-theorem other_required :
-    10 ≠ activeKey.fingerprint →
-    activeKey ∈ keys (removed file) := by decide
-
-theorem accurate_tag_required :
-    20 = activeKey.fingerprint →
-    (edit activeKey malformed (.retire 3 20)).all
-      (fun after => decide (activeKey ∈ keys after)) = true := by decide

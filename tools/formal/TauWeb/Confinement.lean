@@ -268,9 +268,16 @@ inductive Edit
   | revoke (label : Nat)
   | retire (label fingerprint : Nat)
 
+/-- A fingerprint selects by the key the line holds, never by the fingerprint in its tag. -/
 def selected (label : Nat) (fp : Option Nat) : Line → Bool
-  | .tagged _ l f _ => l == label && (fp.isNone || fp == some f)
+  | .tagged k l _ _ => l == label && (fp.isNone || fp == some k.fingerprint)
   | .other .. => false
+
+/-- Revocation and retirement share one guard: neither removes a line that holds the signing key. -/
+def remove (active : Key) (before : List Line) (label : Nat) (fp : Option Nat) :
+    Option (List Line) :=
+  if before.any (fun x => selected label fp x && x.key == some active) then none
+  else some (before.filter fun x => !(selected label fp x))
 
 def change (active : Key) (before : List Line) : Edit → Option (List Line)
   | .read => some before
@@ -279,10 +286,8 @@ def change (active : Key) (before : List Line) : Edit → Option (List Line)
     if line ∈ before ∨ Line.tagged k l k.fingerprint false ∈ before then some before
     else if before.getLast?.all Line.terminated then some (before ++ [line])
     else some (line :: before)
-  | .revoke l =>
-    if before.any (fun x => selected l none x && x.key == some active) then none
-    else some (before.filter fun x => !(selected l none x))
-  | .retire l fp => some (before.filter fun x => !(selected l (some fp) x))
+  | .revoke l => remove active before l none
+  | .retire l fp => remove active before l (some fp)
 
 /-- The full edit precedes the listing limit. Success denotes the saved, read-back list. -/
 def edit (active : Key) (before : List Line) (op : Edit) : Option (List Line) := do
@@ -301,60 +306,62 @@ theorem preserves_other (before : List Line) (l : Nat) (f : Option Nat) :
       · simp [selected] at *
       · exact ih
 
-/-- For rotation the active key is the one already proved and switched to, or the
-original after abandonment. Only the other fingerprint is retired. Revoke instead
-checks the actual key in the edit, even with an inaccurate tag. -/
-def ValidActive (active : Key) (op : Edit) (x : Line) : Prop :=
-  x.key = some active ∧ ∀ l fp, op = .retire l fp →
-    ∀ k name f lf, x = .tagged k name f lf → f = active.fingerprint
-
-def RetiresOther (active : Key) : Edit → Prop
-  | .retire _ fp => fp ≠ active.fingerprint
-  | _ => True
-
+/-- A successful edit keeps a line that holds the signing key, whatever the tags say. The signing
+key is the new one after a switch and the original one after an abandoned rotation. Signing in,
+and what the operator is told afterwards, are outside this model. -/
 @[req "twr-1x04d"] theorem authorized_keys_non_lockout
     {active : Key} {before after : List Line} {op : Edit}
-    (present : ∃ x ∈ before, ValidActive active op x)
-    (other : RetiresOther active op)
+    (present : ∃ x ∈ before, x.key = some active)
     (ok : edit active before op = some after) :
-    (∃ x ∈ after, ValidActive active op x) ∧ otherBytes after = otherBytes before := by
-  obtain ⟨x, mem, valid⟩ := present
+    (∃ x ∈ after, x.key = some active) ∧ otherBytes after = otherBytes before := by
+  obtain ⟨x, mem, key⟩ := present
+  have removal {l f lines} (h : remove active before l f = some lines) :
+      (∃ x ∈ lines, x.key = some active) ∧ otherBytes lines = otherBytes before := by
+    unfold remove at h
+    split at h
+    · contradiction
+    · rename_i safe
+      cases h
+      simp [List.any_eq_true] at safe
+      refine ⟨⟨x, ?_, key⟩, preserves_other ..⟩
+      simp [mem]
+      exact Bool.eq_false_iff.mpr fun sel => safe x mem sel key
   unfold edit at ok
   cases h : change active before op with
   | none => simp [h] at ok
   | some lines =>
     simp [h] at ok
     obtain ⟨_, rfl⟩ := ok
-    refine ⟨⟨x, ?_, valid⟩, ?_⟩
-    · cases op <;> simp only [change] at h
-      · cases h; exact mem
-      · split at h
-        · cases h; exact mem
-        · split at h <;> cases h <;> simp [mem]
-      · split at h
-        · contradiction
-        · rename_i safe
-          cases h
-          simp [List.any_eq_true] at safe
-          simp [mem]
-          exact Bool.eq_false_iff.mpr fun sel => safe x mem sel valid.1
-      · cases h
-        refine List.mem_filter.mpr ⟨mem, ?_⟩
-        cases x with
-        | other => rfl
-        | tagged k l f lf =>
-          have same := valid.2 _ _ rfl k l f lf rfl
-          simp [selected, same, RetiresOther] at *
-          exact Or.inr other
-    · cases op <;> simp only [change] at h
-      · cases h; rfl
-      · split at h
-        · cases h; rfl
-        · split at h <;> cases h <;> simp [otherBytes]
-      · split at h
-        · contradiction
-        · cases h; exact preserves_other ..
-      · cases h; exact preserves_other ..
+    cases op <;> simp only [change] at h
+    · cases h; exact ⟨⟨x, mem, key⟩, rfl⟩
+    · split at h
+      · cases h; exact ⟨⟨x, mem, key⟩, rfl⟩
+      · split at h <;> cases h <;> exact ⟨⟨x, by simp [mem], key⟩, by simp [otherBytes]⟩
+    · exact removal h
+    · exact removal h
+
+theorem add_admits_key {active k : Key} {before after : List Line} {l : Nat}
+    (ok : edit active before (.add l k) = some after) : ∃ x ∈ after, x.key = some k := by
+  unfold edit at ok
+  cases h : change active before (.add l k) with
+  | none => simp [h] at ok
+  | some lines =>
+    simp [h] at ok
+    obtain ⟨_, rfl⟩ := ok
+    simp only [change] at h
+    split at h
+    · rename_i there
+      cases h
+      rcases there with m | m <;> exact ⟨_, m, rfl⟩
+    · split at h <;> cases h <;> exact ⟨.tagged k l k.fingerprint true, by simp, rfl⟩
+
+/-- The two edits of a rotation. The change of signing key between them is supplied, not proved. -/
+@[req "twr-1x04d"] theorem rotation_non_lockout
+    {old new : Key} {before between after : List Line} {l l' fp : Nat}
+    (added : edit old before (.add l new) = some between)
+    (retired : edit new between (.retire l' fp) = some after) :
+    ∃ x ∈ after, x.key = some new :=
+  (authorized_keys_non_lockout (add_admits_key added) retired).1
 
 
 /-! Named histories. All identifiers are symbolic and the byte fixtures are synthetic. -/
@@ -477,11 +484,24 @@ def opaqueLine := Line.other [255,13] none
 def file : List Line := [activeLine, .tagged ⟨2,20⟩ 3 20 true, opaqueLine]
 
 @[req "twr-1x04d"] theorem retirement_progress :
-    (∃ x ∈ file, ValidActive activeKey (.retire 3 20) x) ∧
-    RetiresOther activeKey (.retire 3 20) ∧
-    edit activeKey file (.retire 3 20) = some [activeLine, opaqueLine] := by
-  refine ⟨⟨activeLine, by decide, rfl, ?_⟩, by unfold RetiresOther; decide, by decide⟩
-  simp [activeLine, activeKey]
+    edit activeKey file (.retire 3 20) = some [activeLine, opaqueLine] := by decide
+
+@[req "twr-1x04d"] theorem active_retirement_refused :
+    edit activeKey file (.retire 3 10) = none := by decide
+
+/-- The only line of the active key, tagged with the fingerprint of an abandoned one. -/
+def mistagged : Line := .tagged activeKey 3 20 true
+
+@[req "twr-1x04d"] theorem mistagged_active_kept :
+    edit activeKey [mistagged, .tagged ⟨2,20⟩ 3 20 true] (.retire 3 20) = some [mistagged] := by
+  decide
+
+def nextKey : Key := ⟨2, 20⟩
+
+/-- `rotation_non_lockout` is not vacuous. -/
+theorem rotation_progress :
+    (edit activeKey [activeLine] (.add 3 nextKey)).bind (edit nextKey · (.retire 3 10)) =
+      some [.tagged nextKey 3 20 true] := by decide
 
 @[req "twr-1x04d"] theorem active_refused :
     edit activeKey file (.revoke 3) = none := by decide
