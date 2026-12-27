@@ -154,7 +154,9 @@ scanner ever reach a given machine through the relay, so the blast radius is a *
 of up to ten minutes plus a scanner blind spot on port 22 for that window. Folded into `ARC-41`
 on 2026-09-08 as an accepted narrowing: exempting the relay would be the privilege `ARC-41`
 forbids, disabling the penalty would weaken a locked-down default, and the one rule that
-follows — a refusal ends the attempt, no automatic reconnect — is stated there.
+follows — a refusal ends the attempt, no automatic reconnect — is stated there. *Corrected
+2026-12-27:* a relay with several customers breaks the "only one operator" premise; see
+`docs/findings/2026-12-27-ssh-source-penalty.md` and the current `ARC-41`.
 
 ## What stays open
 

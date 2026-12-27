@@ -1546,21 +1546,34 @@ target MUST use an eligible external route. Demonstrate an eligible external rou
 omitted coverage before making an equal-view claim. Address classification in
 both families establishes only policy eligibility; demonstrate reachability separately.
 
-**One accepted narrowing, with numbers.** OpenSSH since 9.8 penalises a source address that
-misbehaves: 1 s for a connection closed before authentication, 5 s for a refused key,
-enforced once 15 s have accrued, growing to a 10-minute refusal. A pin halt (`SEC-11`) is a
-preauth close and a refused key is exactly `STG-13`'s test, so a harness can trip this against
-its own machine, and it does so from the relay's address. The penalty is kept **per machine**,
-and only one operator's session and the scanner ever reach a given machine through the relay
-(`SEC-1`, `ARC-12`), so the cost is a **self-lockout** of up to ten minutes, during which a
-scan of that machine reports port 22 refused while the world sees it open. This is accepted
-as-is: exempting the relay's addresses would be the privilege the sentence above forbids, and
-disabling the penalty would remove a default from a machine `ADR-0011` says is locked down.
-Two consequences follow. A refused authentication or a halted key check **ends the attempt**;
-the harness does not reconnect on its own, and the reconnect-after-network-loss path (`STA-20`)
-is not reused after a refusal. And a scan finding of "22 refused" on a machine whose channel
-was refused in the last ten minutes is the penalty, not the world's view. Observed 2026-09-08
-on the channel spike (`docs/findings/2026-09-07-wasm-spikes.md`).
+**OpenSSH's penalty for a source address.** OpenSSH since 9.8 penalises a source address that
+misbehaves: 1 s for a connection closed before authentication, 5 s for a refused key, enforced
+once 15 s have accrued, growing to a 10-minute refusal. A relay's customers all reach a machine from
+the relay's address, and nothing stops one of them from recording another one's machine. With the
+penalty on, anybody behind that address can keep the operator out with refused keys alone, for as long
+as they repeat them.
+
+The penalty slows the guessing of passwords. Where no password can sign in there is nothing to
+guess. The standard setup therefore MUST turn the penalty off (`PerSourcePenalties no`) on a machine
+whose `sshd -T` reports the option and that passes, in `bundle/lockdown.toml`, either both
+`sshd-password-off` and `sshd-no-match`, or `no-account-password`. It MUST leave the penalty alone
+on any other machine, and an administrator's own setting of the option stays. It MUST have `sshd -t`
+accept the new configuration before the running service reads it, and MUST take its own file away
+again when that check or the reload fails. The setting holds for every source alike, so it is not
+the privilege the sentence above forbids. It does not make sshd immune: any source can still fill
+the places for connections that have not signed in yet (`MaxStartups`), with or without a relay, and
+the penalty no longer slows that. Nor does the setup look for passwords kept outside the machine,
+such as a directory service, which the standard setup's images do not have; there guessing is no
+longer slowed, as on every sshd before 9.8.
+
+A machine keeps the penalty until its setup has run, and where the setup left it alone. So a refused
+authentication or a halted key check **ends the attempt**: the harness does not reconnect on its own,
+and the reconnect-after-network-loss path (`STA-20`) is not reused after a refusal. The harness can
+also trip the penalty itself, by a pin halt (`SEC-11`) or a refused key (`STG-13`). A penalised source
+is not refused by TCP: sshd accepts the connection and closes it before the key exchange. A scan
+through the relay therefore still finds port 22 open, and a port that TCP refuses is closed for another
+reason. Observed 2026-09-08 on the channel spike (`docs/findings/2026-09-07-wasm-spikes.md`) and
+measured 2026-12-27 (`docs/findings/2026-12-27-ssh-source-penalty.md`).
 
 ## The operating system, and where it comes from
 

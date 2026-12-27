@@ -1355,6 +1355,16 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       unavailable-coverage reporting for host exclusions, policy ports and missing address
       families. Demonstrate an eligible external route for any omitted coverage before making
       an equal-view claim (`ARC-41`).
+- [ ] **CNF-119 · PRE-SCALE** Refused keys from one relay customer do not keep another out
+      (`ARC-41`). On each distribution the standard setup supports, after the setup of a
+      server whose SSH configuration does not set the option itself: four sign-ins with a
+      wrong key, then one with the right key from the same source address, which succeeds at
+      once. The same run before the setup is refused where OpenSSH has the penalty, so the
+      check can fail. With an account password on the machine that sshd accepts, an own
+      setting of the option, or an sshd without the option, the setup leaves sshd's
+      configuration byte for byte as it was. With a configuration that `sshd -t` refuses,
+      the setup's file is gone again and the running service was not reloaded. After a
+      reload that fails the file is gone too, and the next setup tries again.
 - [ ] **CNF-79 · PRE-SCALE** The channel's pinning cases (`CNF-21`, and `CNF-62` wherever its
       dedicated row applies it) pass on a
       physical Android Chrome (`STG-14`, `OVR-1`); first seen 2026-09-08 on the spike
