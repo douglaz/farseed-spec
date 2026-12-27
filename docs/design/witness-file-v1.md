@@ -95,9 +95,12 @@ Identifiers, text and key references are symbolic. Read the projections as follo
   enforcement. The release projection distinguishes ordinary work from cleanup.
 - **Device edits** start at classified lines. The opaque fixture is a non-text byte followed
   by carriage return without line feed. Key and fingerprint ordinals are separate, with
-  fingerprint ten times key in these fixtures. A retirement follows a verified switch.
-  On refusal the projection repeats the input for comparison. This makes no claim about
-  the file after a failed write or readback, or about remote login.
+  fingerprint ten times key in these fixtures. A line's tag can name another key's fingerprint;
+  a retirement selects by the key the line holds. Each fixture supplies the signing key: the
+  new one after a verified switch, or the original one after an abandoned rotation. On
+  refusal the projection repeats the input for comparison. This makes no claim about the
+  file after a failed write or readback, about remote login, or about what the operator is
+  told.
 
 <a id="authority-schema-2"></a>
 <a id="authority-schema-5"></a>

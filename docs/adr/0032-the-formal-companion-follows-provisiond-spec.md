@@ -151,8 +151,8 @@ selection, binding exclusivity and enforcement through per-machine credentials u
 Preserving approvals does not establish that the interface distinguishes operation from
 scope approval. A processed End fences ordinary release. Durable End, replay and cleanup
 debt are outside that result. The spend bound assumes issuer enforcement and covers only
-recorded charges. A successful classified edit establishes neither SSH login nor what
-survives a write or readback failure.
+recorded charges. A successful classified edit establishes neither SSH login, nor what
+survives a write or readback failure, nor what the operator is told.
 
 Renewal admission uses supplied observations for the first seal, established expiry,
 unchanged terms, and holds. Current clock validity for the new mint, pre-transmission
