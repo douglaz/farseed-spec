@@ -1555,16 +1555,17 @@ as they repeat them.
 
 The penalty slows the guessing of passwords. Where no password can sign in there is nothing to
 guess. The standard setup therefore MUST turn the penalty off (`PerSourcePenalties no`) on a machine
-whose `sshd -T` reports the option and that passes, in `bundle/lockdown.toml`, either both
-`sshd-password-off` and `sshd-no-match`, or `no-account-password`. It MUST leave the penalty alone
-on any other machine, and an administrator's own setting of the option stays. It MUST have `sshd -t`
-accept the new configuration before the running service reads it, and MUST take its own file away
-again when that check or the reload fails. The setting holds for every source alike, so it is not
-the privilege the sentence above forbids. It does not make sshd immune: any source can still fill
-the places for connections that have not signed in yet (`MaxStartups`), with or without a relay, and
-the penalty no longer slows that. Nor does the setup look for passwords kept outside the machine,
-such as a directory service, which the standard setup's images do not have; there guessing is no
-longer slowed, as on every sshd before 9.8.
+whose `sshd -T` reports the option, whose SSH configuration includes no file besides the
+distribution's own `/etc/ssh/sshd_config.d/*.conf`, and that passes, in `bundle/lockdown.toml`,
+either both `sshd-password-off` and `sshd-no-match`, or `no-account-password` while
+`/etc/nsswitch.conf` names no source of accounts outside the machine. It MUST leave the penalty
+alone on any other machine, and an administrator's own setting of the option stays. It MUST have
+`sshd -t` accept the new configuration before the running service reads it, and MUST take its own
+file away again when that check or the reload fails. The setting holds for every source alike, so it
+is not the privilege the sentence above forbids. It does not make sshd immune: any source can still
+fill the places for connections that have not signed in yet (`MaxStartups`), with or without a
+relay, and the penalty no longer slows that. The setup decides once: who allows sign-in with a
+password later has to turn the penalty on again, and the file says so.
 
 A machine keeps the penalty until its setup has run, and where the setup left it alone. So a refused
 authentication or a halted key check **ends the attempt**: the harness does not reconnect on its own,
