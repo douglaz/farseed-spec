@@ -2041,6 +2041,7 @@ def samples : List Sample := [
   device "retirement_progress" (.retire 3 20),
   device "active_retirement_refused" (.retire 3 10),
   device "mistagged_active_kept" (.retire 3 20) [mistagged, .tagged ⟨2,20⟩ 3 20 true],
+  device "mistagged_refused" (.retire 3 20) mistaggedFile,
   device "active_refused" (.revoke 3),
   device "add_before_unterminated" (.add 4 ⟨3,30⟩),
   device "revoke_progress" (.revoke 8) (.tagged ⟨4,40⟩ 8 40 true :: file)]

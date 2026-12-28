@@ -97,7 +97,8 @@ Identifiers, text and key references are symbolic. Read the projections as follo
   by carriage return without line feed. Key and fingerprint ordinals are separate, with
   fingerprint ten times key in these fixtures. A line's tag can name another key's fingerprint;
   a retirement selects by the key the line holds. Each fixture supplies the signing key: the
-  new one after a verified switch, or the original one after an abandoned rotation. On
+  new one after a verified switch, or the original one after an abandoned rotation. A removal
+  is refused when a line it selects holds the signing key or has a tag that names another key. On
   refusal the projection repeats the input for comparison. This makes no claim about the
   file after a failed write or readback, about remote login, or about what the operator is
   told.
