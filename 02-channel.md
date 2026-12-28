@@ -737,8 +737,10 @@ in AUTH's `relay` tag. On mismatch close with 4002 and send no AUTH. Do not foll
 different base URL. The fixed publisher locator, explicit bring-your-own and recovered direct
 locators use this same binding independently of P or discovery availability. A newly entered
 direct URL is normalized to WIR-14's WHATWG form before its first recording. Historical direct
-locators are preserved exactly. A nonconforming historical value remains recorded and blocked
-pending an explicit correction.
+locators are preserved exactly. Restore MUST refuse an import in which a pass bought through the
+`402` purchase (`CHN-15`) has a nonconforming direct locator, name that address as the reason and
+change nothing. Any other nonconforming historical value remains recorded and blocked pending an
+explicit correction.
 
 **Publisher locator recovery and migration.** A recovered `{"publisher":P}` locator is usable only when
 its P equals the discovery build's pin. Keep a different recovered P recorded but blocked, and
