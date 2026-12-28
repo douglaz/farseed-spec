@@ -2960,10 +2960,12 @@ Not pass/fail. Required to be recorded.
       (a) Without an operator acceptance no ordinal is adopted from the label and no `b-7` is
       shown; make the acceptance's append fail: no acceptance is recorded, shown or used. An
       acceptance a retained fact contradicts is refused.
-      (b) Accept 7, then export and import: the accepted ordinal, its basis and the unknown
+      (b) While the credential format does not specify the export of partial histories, the flow
+      is not offered (`STA-16`), and the other cases wait for that format. Under it, accept 7,
+      then export and import: the accepted ordinal, its basis and the unknown
       earlier installations round-trip without the journal, retained facts below 7 included
       with the gaps around them unknown. No invented earlier group, observation, pin or
-      empty-history placeholder appears. A version-6 payload whose partial history is missing
+      empty-history placeholder appears. A payload whose partial history is missing
       or invalid is refused before binding, and versions 3, 4 and 5 are validated as before, a
       skipped ordinal refused.
       (c) Restart the worker and resume the unchanged migration: it continues from the

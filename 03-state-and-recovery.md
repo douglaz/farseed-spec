@@ -1692,6 +1692,9 @@ unknown past, the unconfirmed mark on the machine's shown id (`STG-20`) and each
 an as-of observation. No acceptance is invented, and the unknown past never becomes empty
 history. A sheet exported before the stop does not carry it.
 
+The rescue rekey of a dedicated machine (`STA-17`) MUST NOT be enabled before the credential
+format specifies the export of both partial histories.
+
 In the maintained-machine Restore case above, operator binding can precede contact. Failed or
 unavailable restored-pin/publication readiness alone does not prevent an eligible session's
 acceptance and otherwise authorized reinstall. This establishes no universal future recovery
