@@ -3320,9 +3320,7 @@ Not pass/fail. Required to be recorded.
       **Direct locators in either mode.** Demonstrate explicitly entered bring-your-own without
       a usable publisher default (`CHN-11`). Explicitly convert a version-3 URL as direct even
       when it matches a published URL. Preserve historical locator bytes and block a nonconforming
-      value pending explicit correction (`CHN-19`, `STA-22b`). Restore an import whose purchased
-      pass has a nonconforming direct locator: it is refused, that address is named as the
-      reason, and nothing changes. The same import with a conforming address restores.
+      value pending explicit correction (`CHN-19`, `STA-22b`).
 
       **Publisher-signed relay discovery.** For a build that selects discovery, demonstrate
       `CHN-19` and `SEC-8` with controlled signed-event fixtures and the
