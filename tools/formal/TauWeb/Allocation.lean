@@ -753,6 +753,21 @@ def oldEpochCreateEvents : List Event := reservedEvents ++
 @[req "STA-22b"] theorem old_epoch_create_admitted :
   (run { current with senderFence := false } init oldEpochCreateEvents).sent = [m0, m0] := by decide +kernel
 
+/-- The same two journals refuse the approval itself, before any handoff. -/
+def restoredIntentEvents : List Event := reservedEvents ++
+  [.exportSheet, .createIntent m0 true, .restore, .createIntent m0 true]
+@[req "STA-22b"] theorem restored_intent_refused :
+  (run { current with senderFence := true } init restoredIntentEvents).journal.createIntents = [] := by decide +kernel
+@[req "STA-22b"] theorem restored_intent_admitted :
+  (run { current with senderFence := false } init restoredIntentEvents).journal.createIntents = [m0] := by decide +kernel
+
+def oldEpochIntentEvents : List Event := reservedEvents ++
+  [.exportSheet, .createIntent m0 true, .restore, .replace, .createIntent m0 true]
+@[req "STA-22b"] theorem old_epoch_intent_refused :
+  (run { current with senderFence := true } init oldEpochIntentEvents).journal.createIntents = [] := by decide +kernel
+@[req "STA-22b"] theorem old_epoch_intent_admitted :
+  (run { current with senderFence := false } init oldEpochIntentEvents).journal.createIntents = [m0] := by decide +kernel
+
 def nonreservedFailureEvents : List Event := reservedEvents ++ [.created m0, .failed m0 1 true]
 @[req "STA-22b"] theorem nonreserved_failure_refused :
   let w := run { current with unsentFailure := true } init nonreservedFailureEvents

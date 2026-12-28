@@ -1126,9 +1126,13 @@ or start fresh.
 **An imported allocation that is still reserved MUST NOT be created.** The import cannot show
 whether its create was already sent, and a second one is a second billed machine under the same
 client key. The operator reconciles it against the vendor's inventory, or uses Replace. A
-reservation left under a seed that Replace retired MUST NOT be created either. The pairs are
+reservation left under a seed that Replace retired MUST NOT be created either. Neither the
+approval nor the send is admitted. The pairs are, for the send,
 `TauWeb.Allocation.restored_create_refused` with `TauWeb.Allocation.restored_create_admitted`, and
-`TauWeb.Allocation.old_epoch_create_refused` with `TauWeb.Allocation.old_epoch_create_admitted`.
+`TauWeb.Allocation.old_epoch_create_refused` with `TauWeb.Allocation.old_epoch_create_admitted`;
+for the approval, `TauWeb.Allocation.restored_intent_refused` with
+`TauWeb.Allocation.restored_intent_admitted`, and `TauWeb.Allocation.old_epoch_intent_refused` with
+`TauWeb.Allocation.old_epoch_intent_admitted`.
 
 An imported local-store backup restores sessions as ended history under `STA-16`, never live
 bindings, usable approvals or usable sealed keys. It does not revoke the old phone's key.
