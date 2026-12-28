@@ -216,7 +216,7 @@ alongside the vendor in `TRU-E1`; `CHN-R7` owns its rule and display wording.
 connects one, such as T3 Code's. Whoever holds the account the operator links, and the service
 itself, can reach the agents on that machine, outside the harness and its approvals. The screen
 that offers the connection MUST say so before the operator connects. Elective: the operator
-connects it and can disconnect it.
+connects it and can disconnect it. This access outlasts the link code (`SEC-5` row 26).
 
 ## Added by this product
 
