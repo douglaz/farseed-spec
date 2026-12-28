@@ -76,7 +76,9 @@ What the harness owes:
   second press. "Don't" mints nothing, sends nothing to the aggregator and spends nothing, and
   the request returns to the model as declined. An unanswered card mints nothing, and a new
   request composes a new card. The operator may ask by their own press, without a model: the same
-  checks run and the same card follows.
+  checks run and the same card follows. There the arguments come from the operator's choices and
+  the harness's record of that application, never from a model, and the card says so in place of
+  presenting the names and purpose as what the model asked for.
 - **The card states the terms.** It states what `place_secret`'s card states, except the
   sentence on a key the operator minted at its service and, on a multi-tenant machine,
   `ARC-43`'s statement of `ARC-37`'s rule and its not-spendable confirmation: in their place the

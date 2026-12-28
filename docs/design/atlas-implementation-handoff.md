@@ -239,7 +239,9 @@ current-epoch and current-prefix proof remains mandatory for the local Failed tr
 Allocation also emits `old_epoch_failure_refused` / `old_epoch_failure_admitted`: a stale import
 loses a possibly-sent create, then Replace clears the import flag but cannot furnish a current
 proof for the retained old epoch. `formal: old epoch supplies current unsent proof` removes only
-the epoch comparison and must falsify its refusal alone. `nonreserved_failure_refused` /
+the epoch comparison. The sender fence uses the same comparison, so the control must falsify
+`old_epoch_failure_refused`, `old_epoch_create_refused` and `old_epoch_intent_refused`, and
+nothing else. `nonreserved_failure_refused` /
 `nonreserved_failure_admitted` checks that an already-created allocation acquires no Failed proof
 record; `formal: non-reserved allocation gains failure proof` removes only reserved eligibility.
 These discriminate the remaining clauses of the local proof, independently of index non-reuse.
