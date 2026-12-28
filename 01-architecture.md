@@ -239,10 +239,10 @@ nothing is placed". A goal or declaration supplies no exception. A one-machine t
 no wallet can proceed under these restrictions without a classification screen
 ([ADR-0073](./docs/adr/0073-ad-hoc-conservative-class-default.md)).
 
-**The one exception: the application inference key's card.** When the model asks for an
-application inference key (`ARC-1b`) on an ad-hoc machine bound under the harness default, the
-key's card MAY present the signed, harness-authored classification question, with nothing
-preselected; the model MUST NOT word, answer or preselect it, and the rules above against
+**The one exception: the application inference key's card.** When the model, or the operator by
+their own press, asks for an application inference key (`ARC-1b`) on an ad-hoc machine bound
+under the harness default, the key's card MAY present the signed, harness-authored
+classification question, with nothing preselected; the model MUST NOT word, answer or preselect it, and the rules above against
 manufacturing an operator answer apply. Only the operator's explicit answer that the machine
 serves no parties they have never met, given on that card together with its "Create key", makes
 the machine single-purpose. That answer and its resolved class MUST be journaled with

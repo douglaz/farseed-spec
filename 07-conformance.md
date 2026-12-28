@@ -1100,7 +1100,8 @@ an item that tests a mode's conditions or its label is tiered by them like any o
 - [ ] **CNF-118 · BLOCKING** An application inference key (`ARC-1b`, `SEC-5` row 24) is minted
       only on the operator's press, reaches only its placement, outlives the session and ends
       only in the three ways `ARC-1b` lists. On the procured path, with the model asking through
-      `request_harness_job` naming `place_inference_key`:
+      `request_harness_job` naming `place_inference_key`, and (a) and (a2) again with the operator
+      asking by their own press, where no request returns to a model:
       (a) On a single-purpose machine the card offers exactly "Create key" and "Don't", with
       the cap of 0.25 US dollars,
       the 30-day expiry and the terms `ARC-1b` lists. "Don't", and a card left unanswered, record
