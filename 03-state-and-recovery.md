@@ -2248,8 +2248,8 @@ the reset into the installed system is confirmed").
 **Replace cannot cover the inference account credential, and MUST say so.** This credential
 has no account behind it, so there is nothing to revoke against (`SEC-5` row 14). What Replace *can* do is revoke the session keys
 minted from it whose identifiers this store holds, and mint no more — which stops the harness's
-own use and does nothing about a thief's. Session keys minted on a lost phone stay live until they
-expire or reach their cap. The only real remedy is to spend the balance down or move it, and the screen should
+own use and does nothing about a thief's. Session keys minted on a lost phone stay valid until they
+expire; the cap only bounds what they can still spend. The only real remedy is to spend the balance down or move it, and the screen should
 offer that rather than implying the Replace flow handled it.
 
 Application secrets a thief could have read require rotation at their services; replacing
