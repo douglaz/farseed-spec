@@ -97,7 +97,8 @@ Identifiers, text and key references are symbolic. Read the projections as follo
   by carriage return without line feed. Key and fingerprint ordinals are separate, with
   fingerprint ten times key in these fixtures. A line's tag can name another key's fingerprint;
   a retirement selects by the key the line holds. Each fixture supplies the signing key: the
-  new one after a verified switch, or the original one after an abandoned rotation. On
+  new one after a verified switch, or the original one after an abandoned rotation. A removal
+  is refused when a line it selects holds the signing key or has a tag that names another key. On
   refusal the projection repeats the input for comparison. This makes no claim about the
   file after a failed write or readback, about remote login, or about what the operator is
   told.
@@ -594,9 +595,9 @@ observation. It changes no allocation knowledge and supplies no local unsent pro
 The complete prefix, absence of earlier possibly-sent create and non-imported journal are
 checked by the sole writer. The serialized trace assumes sole-writer serialization, genuine
 local prefix custody, independent ordinary create/retry authorization and actual append-before-handoff
-ordering. The sender fence checks reserved status and known intent history; it does not decide
-imported or old-epoch create authority. The stronger non-imported/current-epoch conditions apply
-to the new local terminal proof only. It proves no writer lock,
+ordering. The sender fence checks reserved status and known intent history, and refuses an
+imported or old-epoch reservation; the local terminal proof shares that last condition.
+It proves no writer lock,
 storage implementation, browser concurrency, transport race or vendor behavior. The independent
 implementation evidence remains `CNF-72`.
 

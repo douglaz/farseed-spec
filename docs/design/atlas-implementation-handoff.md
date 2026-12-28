@@ -186,6 +186,7 @@ implementation evidence; it records no completed browser or transport conformanc
 |---|---|---|
 | Local proven-unsent terminalization and consumed index | Allocation: `unsent_failure_durable`, `failed_create_keeps_index`; `terminalized` on the Failed step, proof identity/sequence, retained entries and counter | `formal: all local terminalization refused`; `CNF-72` |
 | Pending sender and approved intent fenced after terminalization | Allocation pairs: `terminal_sender_refused` / `terminal_sender_admitted`, `terminal_intent_refused` / `terminal_intent_admitted`; `send_create.sent`, pending identity and create-intent history | `formal: pending sender ignores terminalization`; `CNF-72` |
+| Create for an imported or old-epoch reservation | Allocation pairs: `restored_create_refused` / `restored_create_admitted`, `old_epoch_create_refused` / `old_epoch_create_admitted`, `restored_intent_refused` / `restored_intent_admitted`, `old_epoch_intent_refused` / `old_epoch_intent_admitted`; second `send_create.sent` and create-intent history | `formal: create readiness ignores import and epoch`, `formal: create approval ignores import and epoch`; `CNF-72` |
 | Approved possibly-sent intent plus error, loss, empty listing or disposition | Allocation pair: `possibly_sent_failure_refused` / `possibly_sent_failure_admitted`; `inconclusive_never_proves_unsent` selects each reason; Failed refuses despite no send marker | `formal: possibly-sent create treated as unsent`; `CNF-72` |
 | Imported or stale-prefix absence proof | Allocation pairs: `imported_failure_refused` / `imported_failure_admitted`, `stale_sequence_refused` / `stale_sequence_admitted`; unchanged reservation versus admitted proof | `formal: imported prefix claims no later sends`, `formal: stale failure proof sequence accepted`; `CNF-72` |
 | Failed append, replay and temporary hold | Allocation pair: `failure_append_refused` / `failure_append_admitted`; `failed_append_sender_progress`, `replay_sender_no_resend`, `held_reservation_stays`; reservation/counter, sent boolean and proof history | `formal: failed terminal append applied`, `formal: create readiness refuses every sender`; `CNF-72` |
@@ -229,15 +230,18 @@ their provenance and correctness are assumed here. The actual production mapping
 membership checks remain separate implementation obligations. Collection progress under a held
 command uses the explicit outgoing machine-read classification in `hold_reads_and_other_machines`.
 
-The sender fence checks local reserved status and known create-intent history. Ordinary create,
-retry, restored-identity and old-epoch authorization remain independent assumptions, as they are
-for the allocator's explicit allocation inputs; the fence grants none. The non-imported,
+The sender fence checks local reserved status and known create-intent history, and refuses an
+imported or old-epoch reservation. Ordinary create and retry authorization remain independent
+assumptions, as they are for the allocator's explicit allocation inputs; the fence grants none.
+The non-imported,
 current-epoch and current-prefix proof remains mandatory for the local Failed transition.
 
 Allocation also emits `old_epoch_failure_refused` / `old_epoch_failure_admitted`: a stale import
 loses a possibly-sent create, then Replace clears the import flag but cannot furnish a current
 proof for the retained old epoch. `formal: old epoch supplies current unsent proof` removes only
-the epoch comparison and must falsify its refusal alone. `nonreserved_failure_refused` /
+the epoch comparison. The sender fence uses the same comparison, so the control must falsify
+`old_epoch_failure_refused`, `old_epoch_create_refused` and `old_epoch_intent_refused`, and
+nothing else. `nonreserved_failure_refused` /
 `nonreserved_failure_admitted` checks that an already-created allocation acquires no Failed proof
 record; `formal: non-reserved allocation gains failure proof` removes only reserved eligibility.
 These discriminate the remaining clauses of the local proof, independently of index non-reuse.

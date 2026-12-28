@@ -712,8 +712,8 @@ _Avoid_: "the inference key" for either one on its own; API key (says nothing ab
 
 **Application inference key** · `ARC-1b`, `SEC-5` row 24
 A key the harness mints from the operator's inference account credential for one **operator's
-application**, with its own cap and expiry, at the model's request and once the operator approves
-it on a card, and places on that
+application**, with its own cap and expiry, at the model's or the operator's request and
+once the operator approves it on a card, and places on that
 application's machine without it entering the model's context, as an **application secret** is.
 Never the session's key, and it outlives the session: it ends when its machine is destroyed, its
 expiry passes, or the operator revokes it. Decided 2026-11-16 (ADR-0088).

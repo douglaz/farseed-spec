@@ -22,7 +22,7 @@ inventory's retained traps, decided.
 
 The unsent-terminalization amendment checks a complete local allocation prefix before any
 approved create intent. `createReady` fences both approved intent and transport handoff against
-terminalization and earlier possible send. These are serialized writer decisions, assuming
+terminalization, earlier possible send, import and an earlier seed epoch. These are serialized writer decisions, assuming
 exclusive prefix custody, sole-writer exclusion and actual durable-append-before-handoff ordering;
 no witness proves a writer lock, transport race or browser scheduling. A create event assumes
 independent ordinary dispatch authorization; this module decides only its local allocation fence. Retained entry/predecessor
@@ -248,12 +248,17 @@ def mark (w : World) (i : Identity) (from_ to : Status) : World :=
 @[req "STA-22b"] def settle (w : World) (i : Identity) : World :=
   mark w i .reserved .created
 
+/-- The journal was not imported and the identity is under its seed. Only then does a missing
+create intent say anything: an import may have lost one, and Replace clears the import mark but
+does not bring it back. -/
+def localEpoch (w : World) (i : Identity) : Bool :=
+  !w.journal.restored && i.epoch == w.journal.epoch
+
 /-- Local proof checked by the sole writer against the complete current prefix, before any
 approved intent. An imported prefix or another epoch cannot establish absence of a later send.
 The sequence is an ordinal, not a portable non-execution certificate. -/
 @[req "STA-22b"] def unsent (w : World) (i : Identity) (checkedSequence : Nat) : Bool :=
-  !w.journal.restored && i.epoch == w.journal.epoch &&
-  checkedSequence == w.journal.sequence && !w.journal.createIntents.contains i
+  localEpoch w i && checkedSequence == w.journal.sequence && !w.journal.createIntents.contains i
 
 /-- Full local terminal-proof eligibility, including the existing reserved-state boundary. -/
 @[req "STA-22b"] def failureEligible (w : World) (i : Identity) (checkedSequence : Nat) : Bool :=
@@ -277,12 +282,12 @@ nothing. The storage outcome precedes both knowledge and the optional transport 
     createIntents := i :: w.journal.createIntents, sequence := w.journal.sequence + 1 } } else w
 
 /-- Both approval and handoff use the same allocation fence. Once an approved intent exists,
-absence of a later marker cannot admit another attempt from this local prefix. Ordinary create
-and retry authorization is assumed independently, not supplied by this fence; restored identity
-usability and old-epoch authority are not decided here. Import/epoch checks belong to the
-terminal proof, not to this status fence. -/
+absence of a later marker cannot admit another attempt from this local prefix. A reservation
+that was imported, or that is under another epoch, is never created: its create may already be
+sent. Ordinary create and retry authorization is assumed independently, not supplied by this
+fence. -/
 def createReady (p : Params) (w : World) (i : Identity) : Bool :=
-  !p.senderFence || (w.journal.entries.contains ⟨i, .reserved⟩ && !w.journal.createIntents.contains i)
+  !p.senderFence || (w.journal.entries.contains ⟨i, .reserved⟩ && !w.journal.createIntents.contains i && localEpoch w i)
 
 def approveCreate (p : Params) (w : World) (i : Identity) (ok : Bool) : World :=
   if createReady p w i then createIntent w i ok else w
@@ -730,6 +735,38 @@ def oldEpochFailureEvents : List Event := reservedEvents ++
   (run { current with unsentFailure := true } init oldEpochFailureEvents).journal.failures = [] := by decide +kernel
 @[req "STA-22b"] theorem old_epoch_failure_admitted :
   (run { current with unsentFailure := false } init oldEpochFailureEvents).journal.failures = [(m0, 1)] := by decide +kernel
+
+/-- The sheet holds the reservation, the create is sent after it, and the restored journal is
+asked to create again. -/
+def restoredCreateEvents : List Event := reservedEvents ++
+  [.exportSheet, .beginCreate m0, .sendCreate m0 true, .restore, .beginCreate m0, .sendCreate m0 true]
+@[req "STA-22b"] theorem restored_create_refused :
+  (run { current with senderFence := true } init restoredCreateEvents).sent = [m0] := by decide +kernel
+@[req "STA-22b"] theorem restored_create_admitted :
+  (run { current with senderFence := false } init restoredCreateEvents).sent = [m0, m0] := by decide +kernel
+
+/-- The same after Replace, which clears the import mark and keeps the old reservation. -/
+def oldEpochCreateEvents : List Event := reservedEvents ++
+  [.exportSheet, .beginCreate m0, .sendCreate m0 true, .restore, .replace, .beginCreate m0, .sendCreate m0 true]
+@[req "STA-22b"] theorem old_epoch_create_refused :
+  (run { current with senderFence := true } init oldEpochCreateEvents).sent = [m0] := by decide +kernel
+@[req "STA-22b"] theorem old_epoch_create_admitted :
+  (run { current with senderFence := false } init oldEpochCreateEvents).sent = [m0, m0] := by decide +kernel
+
+/-- The same two journals refuse the approval itself, before any handoff. -/
+def restoredIntentEvents : List Event := reservedEvents ++
+  [.exportSheet, .createIntent m0 true, .restore, .createIntent m0 true]
+@[req "STA-22b"] theorem restored_intent_refused :
+  (run { current with senderFence := true } init restoredIntentEvents).journal.createIntents = [] := by decide +kernel
+@[req "STA-22b"] theorem restored_intent_admitted :
+  (run { current with senderFence := false } init restoredIntentEvents).journal.createIntents = [m0] := by decide +kernel
+
+def oldEpochIntentEvents : List Event := reservedEvents ++
+  [.exportSheet, .createIntent m0 true, .restore, .replace, .createIntent m0 true]
+@[req "STA-22b"] theorem old_epoch_intent_refused :
+  (run { current with senderFence := true } init oldEpochIntentEvents).journal.createIntents = [] := by decide +kernel
+@[req "STA-22b"] theorem old_epoch_intent_admitted :
+  (run { current with senderFence := false } init oldEpochIntentEvents).journal.createIntents = [m0] := by decide +kernel
 
 def nonreservedFailureEvents : List Event := reservedEvents ++ [.created m0, .failed m0 1 true]
 @[req "STA-22b"] theorem nonreserved_failure_refused :

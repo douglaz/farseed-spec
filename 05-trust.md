@@ -27,6 +27,7 @@ flowchart LR
         E10["Public Nostr relay,<br/>if the operator adds one"]
         E11["Jump vendor and path,<br/>where a first contact uses one"]
         E12["An operator application's<br/>model provider"]
+        E14["An operator application's<br/>remote-access service"]
     end
     subgraph A["Added by this product — the only tier the design controls"]
         A1[Bundle + publisher]
@@ -210,6 +211,12 @@ answers there and publishes the observed keys over TLS
 ([research](./docs/findings/2026-10-08-lnvps-research.md) §1). This party can influence
 which key the vendor publishes at first contact. It is the route's accepted residual,
 alongside the vendor in `TRU-E1`; `CHN-R7` owns its rule and display wording.
+
+**TRU-E14 — The remote-access service of an operator's application**, where the operator
+connects one, such as T3 Code's. Whoever holds the account the operator links, and the service
+itself, can reach the agents on that machine, outside the harness and its approvals. The screen
+that offers the connection MUST say so before the operator connects. Elective: the operator
+connects it and can disconnect it. This access outlasts the link code (`SEC-5` row 26).
 
 ## Added by this product
 

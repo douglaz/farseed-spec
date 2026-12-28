@@ -93,6 +93,12 @@ context, the transcript or the recovery sheet, and no lost-key hold applies. On 
 machine the key's card carries the classification question in place of `ARC-43`'s not-spendable
 confirmation, and offers "Create key" only after the answer "No".
 
+## Amendment, 2026-12-28
+
+**The operator may ask too.** The operator may ask for the key by their own press, without a
+model. `ARC-1b`'s checks and card then apply unchanged, and so does `ARC-36a`'s exception: the
+same question, with nothing preselected, and the same answers.
+
 ## What is loosened
 
 - `ARC-1`: a machine may hold an inference key minted from the operator's inference account.

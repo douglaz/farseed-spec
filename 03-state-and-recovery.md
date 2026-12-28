@@ -1123,6 +1123,17 @@ retained until migration is complete. An import bringing a seed with neither a s
 store backup MUST be refused, saying that a seed alone restores nothing: bring the sheet,
 or start fresh.
 
+**An imported allocation that is still reserved MUST NOT be created.** The import cannot show
+whether its create was already sent, and a second one is a second billed machine under the same
+client key. The operator reconciles it against the vendor's inventory, or uses Replace. A
+reservation left under a seed that Replace retired MUST NOT be created either. Neither the
+approval nor the send is admitted. The pairs are, for the send,
+`TauWeb.Allocation.restored_create_refused` with `TauWeb.Allocation.restored_create_admitted`, and
+`TauWeb.Allocation.old_epoch_create_refused` with `TauWeb.Allocation.old_epoch_create_admitted`;
+for the approval, `TauWeb.Allocation.restored_intent_refused` with
+`TauWeb.Allocation.restored_intent_admitted`, and `TauWeb.Allocation.old_epoch_intent_refused` with
+`TauWeb.Allocation.old_epoch_intent_admitted`.
+
 An imported local-store backup restores sessions as ended history under `STA-16`, never live
 bindings, usable approvals or usable sealed keys. It does not revoke the old phone's key.
 
@@ -1140,8 +1151,8 @@ identity, and the restriction is the parameter whose pair is
 
 With no sheet, or for machines missing from a stale sheet, Robot recovery installs keys from
 a fresh seed through vendor-authenticated rescue and re-reads host pins; it does not guess old
-indices. For cloud, `STA-15` says "recovery adds no destructive authority". A pass whose metadata is missing cannot be
-discovered or revoked from the seed alone: it must expire, its remaining quota may be lost,
+indices, and `STA-16` holds it for now. For cloud, `STA-15` says "recovery adds no destructive
+authority". A pass whose metadata is missing cannot be discovered or revoked from the seed alone: it must expire, its remaining quota may be lost,
 and a new pass uses the fresh seed. Neither vendor inventory nor the publisher is an index
 backup service. Export is recommended after each allocation, including on dedicated.
 
@@ -1399,9 +1410,9 @@ corruption cannot lose it; recovery remains necessary.
 
 Conceptual recovery navigation. In this figure, “Zero downtime” describes the intended
 key/pin recovery route, not preserved live-session authority, command completion, scan
-readiness, a delivery verdict or permission for new allocations. “Always works” names the
-design's dedicated-vendor rescue route, not integrated device/vendor evidence, and with no sheet
-that route has the limits `STA-15` names. Evidence and
+readiness, a delivery verdict or permission for new allocations. The rescue ceremony is the
+design's dedicated-vendor route, not integrated device/vendor evidence; it is held for now
+(`STA-16`), and `STA-15` names its other limits. Evidence and
 its remaining limits live at [OPN-3](./08-open-questions.md#gates-by-path-and-capability),
 [OPN-28](./08-open-questions.md#design-level-still-open) and
 [Capability applicability and admission](./07-conformance.md#capability-applicability-and-admission).
@@ -1415,20 +1426,22 @@ flowchart TD
     LOST([New phone, no local state]) --> AM{The machine's access model}
     AM -->|Sealed| SEALED["Nothing to recover.<br/>The channel ended at sealing,<br/>so a lost pin loses nothing"]
     AM -->|Maintained| VEND{Which vendor product?}
-    VEND -->|Dedicated / Robot| CER["Rescue ceremony<br/>register the new phone's client key ·<br/>activate rescue · pin the rescue host key<br/>from the API, no TOFU · install the new<br/>client pubkey from inside rescue ·<br/>re-read the installed host keys<br/><br/>Cost: two reboots. The sheet is<br/>optional here within STA-15's limits"]
+    VEND -->|"Dedicated / Robot<br/>with a usable record<br/>(STA-16)"| ZERO
+    VEND -->|"Dedicated / Robot<br/>without one"| CER["Rescue ceremony<br/>register the new phone's client key ·<br/>activate rescue · pin the rescue host key<br/>from the API, no TOFU · install the new<br/>client pubkey from inside rescue ·<br/>re-read the installed host keys<br/><br/>Held: not offered until the<br/>export format exists (STA-16).<br/>Cost: two reboots"]
     VEND -->|Cloud| SHEET{Was a sheet exported?}
     SHEET -->|Yes| ZERO["Seed re-derives client keys ·<br/>sheet restores pins. Zero downtime"]
     SHEET -->|"No — MUST NOT happen:<br/>the sheet is mandatory<br/>on maintained cloud"| DR["No destructive authority added (STA-15).<br/>Recreate only where existing<br/>authorization permits; otherwise<br/>the operator acts at the vendor"]
     classDef good fill:#e8f5e9,stroke:#4a7c59
     classDef bad fill:#ffebee,stroke:#a54a4a
-    class SEALED,CER,ZERO good
+    class SEALED,ZERO good
     class DR bad
 ```
 
 **STA-15** The recovery sheet MUST be exported before a **maintained cloud** machine's setup
-completes. On Robot the ceremony always works, so there the sheet is an optimisation and stays
-optional, except that with no sheet the servers named in `STA-17`'s sentence that opens
-"So with no sheet" get no rescue rekey from the harness, no
+completes. On Robot the sheet stays optional. While `STA-16`'s hold stands, the harness cannot
+recover a Robot machine without a usable recovery record, as `STA-16` defines it. Once it ends,
+the rescue ceremony recovers one, except that with no sheet the servers named in `STA-17`'s
+sentence that opens "So with no sheet" get no rescue rekey from the harness, no
 card of that rekey is approved whose admission would record its association as
 `quarantined/alias_unavailable`, which once the journal holds an unavailable-identity risk
 record of any entry is every later card, and no card of that rekey is approved for a server
@@ -1685,6 +1698,14 @@ unknown past, the unconfirmed mark on the machine's shown id (`STG-20`) and each
 an as-of observation. No acceptance is invented, and the unknown past never becomes empty
 history. A sheet exported before the stop does not carry it.
 
+**The rescue rekey of a dedicated machine (`STA-17`) MUST NOT be enabled before the credential
+format specifies the export of both partial histories.** This hold blocks only the recovery of a
+dedicated machine for which the operator has no usable recovery record, not the delivery of one.
+A usable record is a recovery sheet or a local-store backup that still gives the machine's client
+key and pin; a stale one can be usable. While the hold stands, the screen that offers that
+delivery MUST say, before the operator accepts it, that without such a record the app cannot
+recover the machine for now.
+
 In the maintained-machine Restore case above, operator binding can precede contact. Failed or
 unavailable restored-pin/publication readiness alone does not prevent an eligible session's
 acceptance and otherwise authorized reinstall. This establishes no universal future recovery
@@ -1737,8 +1758,8 @@ the screen says the retired seed stays needed for it. Removing a migrated machin
 no seed the key was allocated under, so it is not such a step (below); the connection it runs
 over still needs the machine's own key checked.
 If the old seed or an index is missing, direct re-entry and pass revocation cannot finish.
-Robot machines can still be rekeyed through vendor-authenticated rescue (`STA-15`). For a
-cloud machine, `STA-15` says "recovery adds no destructive authority" and "Otherwise the
+Robot machines can then be rekeyed only through vendor-authenticated rescue (`STA-15`), which
+`STA-16` holds for now. For a cloud machine, `STA-15` says "recovery adds no destructive authority" and "Otherwise the
 operator acts at the vendor, where the vendor offers an actual route." At LNVPS a missing old seed or index
 also loses that machine's vendor key, so the harness can neither reinstall nor stop it; the
 machine remains shown as existing and billed. `STG-21a` says "Without the key, no read confirms deletion, and the placed-secret duties continue."
@@ -2231,9 +2252,10 @@ installed system has ended the vendor grant is not decided (`SEC-4` says the gra
 the reset into the installed system is confirmed").
 
 **Replace cannot cover the inference account credential, and MUST say so.** This credential
-has no account behind it, so there is nothing to revoke against (`SEC-5` row 14). What Replace *can* do is revoke every session key
-minted from it and mint no more — which stops the harness's own use and does nothing about a
-thief's. The only real remedy is to spend the balance down or move it, and the screen should
+has no account behind it, so there is nothing to revoke against (`SEC-5` row 14). What Replace *can* do is revoke the session keys
+minted from it whose identifiers this store holds, and mint no more — which stops the harness's
+own use and does nothing about a thief's. Session keys minted on a lost phone that nobody revoked stay valid until they
+expire; the cap only bounds what they can still spend. The only real remedy is to spend the balance down or move it, and the screen should
 offer that rather than implying the Replace flow handled it.
 
 Application secrets a thief could have read require rotation at their services; replacing

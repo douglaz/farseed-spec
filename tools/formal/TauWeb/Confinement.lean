@@ -273,10 +273,16 @@ def selected (label : Nat) (fp : Option Nat) : Line → Bool
   | .tagged k l _ _ => l == label && (fp.isNone || fp == some k.fingerprint)
   | .other .. => false
 
-/-- Revocation and retirement share one guard: neither removes a line that holds the signing key. -/
+/-- The tag names a key other than the one the line holds. -/
+def Line.mistagged : Line → Bool
+  | .tagged k _ f _ => f != k.fingerprint
+  | _ => false
+
+/-- Revocation and retirement share one guard: neither removes a line that holds the signing key,
+or one whose tag names another key. -/
 def remove (active : Key) (before : List Line) (label : Nat) (fp : Option Nat) :
     Option (List Line) :=
-  if before.any (fun x => selected label fp x && x.key == some active) then none
+  if before.any (fun x => selected label fp x && (x.key == some active || x.mistagged)) then none
   else some (before.filter fun x => !(selected label fp x))
 
 def change (active : Key) (before : List Line) : Edit → Option (List Line)
@@ -325,7 +331,7 @@ and what the operator is told afterwards, are outside this model. -/
       simp [List.any_eq_true] at safe
       refine ⟨⟨x, ?_, key⟩, preserves_other ..⟩
       simp [mem]
-      exact Bool.eq_false_iff.mpr fun sel => safe x mem sel key
+      exact Bool.eq_false_iff.mpr fun sel => (safe x mem sel).1 key
   unfold edit at ok
   cases h : change active before op with
   | none => simp [h] at ok
@@ -495,6 +501,12 @@ def mistagged : Line := .tagged activeKey 3 20 true
 @[req "twr-1x04d"] theorem mistagged_active_kept :
     edit activeKey [mistagged, .tagged ⟨2,20⟩ 3 20 true] (.retire 3 20) = some [mistagged] := by
   decide
+
+/-- Key 2's line, whose tag names key 3. -/
+def mistaggedFile : List Line := [activeLine, .tagged ⟨2,20⟩ 3 30 true]
+
+@[req "twr-1x04d"] theorem mistagged_refused :
+    edit activeKey mistaggedFile (.retire 3 20) = none := by decide
 
 def nextKey : Key := ⟨2, 20⟩
 

@@ -59,10 +59,10 @@ about one:
   labels beside Delivered where applicable.
 
 **ARC-1b An operator's application may be given an inference key the harness mints for it, and
-that key outlives the session.** On the procured path (`ARC-31a`), at the model's request and on
-the operator's press, the harness mints an **application inference key** from the inference
-account credential (`SEC-5` row 14) for one application recorded on one machine of the bound
-set, and places it there under `place_secret`'s rules (`ARC-43`). It is that application's
+that key outlives the session.** On the procured path (`ARC-31a`), at the model's request or the
+operator's own, and on the operator's press, the harness mints an **application inference
+key** from the inference account credential (`SEC-5` row 14) for one application recorded on one
+machine of the bound set, and places it there under `place_secret`'s rules (`ARC-43`). It is that application's
 credential and never a session's key; of an application's key `ARC-1a` says "It is the
 operator's credential for the application, never a harness credential". `SEC-5` row 24 is its row
 ([ADR-0088](./docs/adr/0088-the-harness-mints-an-application-inference-key-that-outlives-the-session.md)).
@@ -75,7 +75,10 @@ What the harness owes:
   key"** and **"Don't"**. "Create key" approves the mint and the placement together, with no
   second press. "Don't" mints nothing, sends nothing to the aggregator and spends nothing, and
   the request returns to the model as declined. An unanswered card mints nothing, and a new
-  request composes a new card.
+  request composes a new card. The operator may ask by their own press, without a model: the same
+  checks run and the same card follows. There the arguments come from the operator's choices and
+  the harness's record of that application, never from a model, and the card says so in place of
+  presenting the names and purpose as what the model asked for.
 - **The card states the terms.** It states what `place_secret`'s card states, except the
   sentence on a key the operator minted at its service and, on a multi-tenant machine,
   `ARC-43`'s statement of `ARC-37`'s rule and its not-spendable confirmation: in their place the
@@ -238,10 +241,10 @@ nothing is placed". A goal or declaration supplies no exception. A one-machine t
 no wallet can proceed under these restrictions without a classification screen
 ([ADR-0073](./docs/adr/0073-ad-hoc-conservative-class-default.md)).
 
-**The one exception: the application inference key's card.** When the model asks for an
-application inference key (`ARC-1b`) on an ad-hoc machine bound under the harness default, the
-key's card MAY present the signed, harness-authored classification question, with nothing
-preselected; the model MUST NOT word, answer or preselect it, and the rules above against
+**The one exception: the application inference key's card.** When the model, or the operator by
+their own press, asks for an application inference key (`ARC-1b`) on an ad-hoc machine bound
+under the harness default, the key's card MAY present the signed, harness-authored
+classification question, with nothing preselected; the model MUST NOT word, answer or preselect it, and the rules above against
 manufacturing an operator answer apply. Only the operator's explicit answer that the machine
 serves no parties they have never met, given on that card together with its "Create key", makes
 the machine single-purpose. That answer and its resolved class MUST be journaled with
