@@ -89,8 +89,8 @@ machine key — those re-derive from the seed (`STA-22`, ADR-0029) — so the ba
 most valuable thing in it. What it must not do is arrive unannounced: a sheet holding balance is
 a different object from one holding references, and the export screen says so.
 
-**Replace cannot cover it, and `STA-17` says so.** The flow can revoke every session key minted
-from the credential and mint no more, which stops the harness and not a thief. The only real
+**Replace cannot cover it, and `STA-17` says so.** The flow can revoke the session keys
+minted from the credential whose identifiers its store holds and mint no more, which stops the harness and not a thief. The only real
 remedy is to move or spend the balance.
 
 **A session key can read the account's usage history.** Timestamps, model names and costs across
