@@ -1123,6 +1123,13 @@ retained until migration is complete. An import bringing a seed with neither a s
 store backup MUST be refused, saying that a seed alone restores nothing: bring the sheet,
 or start fresh.
 
+**An imported allocation that is still reserved MUST NOT be created.** The import cannot show
+whether its create was already sent, and a second one is a second billed machine under the same
+client key. The operator reconciles it against the vendor's inventory, or uses Replace. A
+reservation left under a seed that Replace retired MUST NOT be created either. The pairs are
+`TauWeb.Allocation.restored_create_refused` with `TauWeb.Allocation.restored_create_admitted`, and
+`TauWeb.Allocation.old_epoch_create_refused` with `TauWeb.Allocation.old_epoch_create_admitted`.
+
 An imported local-store backup restores sessions as ended history under `STA-16`, never live
 bindings, usable approvals or usable sealed keys. It does not revoke the old phone's key.
 

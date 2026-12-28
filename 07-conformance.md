@@ -738,6 +738,9 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       counter. A later Failed attempt at an entry neither grants a successor nor blocks contact
       to its older actual machine through an independently admitted mapping. Preserve binding,
       association and target admission; no failure record supplies them.
+      Export while a machine allocation is reserved, send its create, then import that export: no
+      create for that allocation is approved or sent, before or after a Replace, and the vendor
+      receives exactly one.
       Exercise `STA-22b`'s replacement entry through the same sole writer, in a one-machine
       setup's live session. Admitted: an explicitly approved, distinct replacement for a
       reserved, never-sent, never-associated, never-contacted entry is admitted in one act that

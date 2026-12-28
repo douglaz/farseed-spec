@@ -465,11 +465,16 @@ decl_control "$ALLOC" "formal: pending sender ignores terminalization" \
 # guard-removal admissions, while every terminalization refusal remains intact.
 decl_control "$ALLOC" "formal: create readiness refuses every sender" \
   "sed -i '/^def createReady /{n;s/.*/  false/;}' $ALLOC && grep -A1 '^def createReady ' $ALLOC | grep -qx '  false'" \
-  terminal_sender_admitted terminal_intent_admitted replay_sender_no_resend failed_append_sender_progress
+  terminal_sender_admitted terminal_intent_admitted replay_sender_no_resend failed_append_sender_progress \
+  restored_create_refused restored_create_admitted old_epoch_create_refused old_epoch_create_admitted
+
+decl_control "$ALLOC" "formal: create readiness ignores import and epoch" \
+  "sed -i 's/ \&\& localEpoch w i)\$/)/' $ALLOC && ! grep -q 'localEpoch w i)\$' $ALLOC" \
+  restored_create_refused old_epoch_create_refused
 
 decl_control "$ALLOC" "formal: imported prefix claims no later sends" \
   "sed -i 's/!w.journal.restored/true/' $ALLOC" \
-  imported_failure_refused
+  imported_failure_refused restored_create_refused
 
 decl_control "$ALLOC" "formal: stale failure proof sequence accepted" \
   "sed -i 's/checkedSequence == w.journal.sequence/true/' $ALLOC" \
@@ -477,7 +482,7 @@ decl_control "$ALLOC" "formal: stale failure proof sequence accepted" \
 
 decl_control "$ALLOC" "formal: old epoch supplies current unsent proof" \
   "sed -i 's/i.epoch == w.journal.epoch/true/' $ALLOC" \
-  old_epoch_failure_refused
+  old_epoch_failure_refused old_epoch_create_refused
 
 decl_control "$ALLOC" "formal: non-reserved allocation gains failure proof" \
   "sed -i 's/w.journal.entries.contains ⟨i, .reserved⟩ \&\& unsent w i checkedSequence/unsent w i checkedSequence/' $ALLOC" \
