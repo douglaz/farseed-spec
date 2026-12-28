@@ -1426,7 +1426,7 @@ flowchart TD
     LOST([New phone, no local state]) --> AM{The machine's access model}
     AM -->|Sealed| SEALED["Nothing to recover.<br/>The channel ended at sealing,<br/>so a lost pin loses nothing"]
     AM -->|Maintained| VEND{Which vendor product?}
-    VEND -->|"Dedicated / Robot<br/>with a current sheet"| ZERO
+    VEND -->|"Dedicated / Robot<br/>with a usable record<br/>(STA-16)"| ZERO
     VEND -->|"Dedicated / Robot<br/>without one"| CER["Rescue ceremony<br/>register the new phone's client key ·<br/>activate rescue · pin the rescue host key<br/>from the API, no TOFU · install the new<br/>client pubkey from inside rescue ·<br/>re-read the installed host keys<br/><br/>Held: not offered until the<br/>export format exists (STA-16).<br/>Cost: two reboots"]
     VEND -->|Cloud| SHEET{Was a sheet exported?}
     SHEET -->|Yes| ZERO["Seed re-derives client keys ·<br/>sheet restores pins. Zero downtime"]
@@ -1439,9 +1439,9 @@ flowchart TD
 
 **STA-15** The recovery sheet MUST be exported before a **maintained cloud** machine's setup
 completes. On Robot the sheet stays optional. While `STA-16`'s hold stands, the harness cannot
-recover a Robot machine without a current sheet. Once it ends, the rescue ceremony recovers one,
-except that with no sheet the servers named in `STA-17`'s sentence that opens
-"So with no sheet" get no rescue rekey from the harness, no
+recover a Robot machine without a usable recovery record, as `STA-16` defines it. Once it ends,
+the rescue ceremony recovers one, except that with no sheet the servers named in `STA-17`'s
+sentence that opens "So with no sheet" get no rescue rekey from the harness, no
 card of that rekey is approved whose admission would record its association as
 `quarantined/alias_unavailable`, which once the journal holds an unavailable-identity risk
 record of any entry is every later card, and no card of that rekey is approved for a server
@@ -1700,9 +1700,11 @@ history. A sheet exported before the stop does not carry it.
 
 **The rescue rekey of a dedicated machine (`STA-17`) MUST NOT be enabled before the credential
 format specifies the export of both partial histories.** This hold blocks only the recovery of a
-dedicated machine without a current sheet, not the delivery of one. While it stands, the screen
-that offers that delivery MUST say, before the operator accepts it, that without a current sheet
-the app cannot recover the machine for now.
+dedicated machine for which the operator has no usable recovery record, not the delivery of one.
+A usable record is a recovery sheet or a local-store backup that still gives the machine's client
+key and pin; a stale one can be usable. While the hold stands, the screen that offers that
+delivery MUST say, before the operator accepts it, that without such a record the app cannot
+recover the machine for now.
 
 In the maintained-machine Restore case above, operator binding can precede contact. Failed or
 unavailable restored-pin/publication readiness alone does not prevent an eligible session's
@@ -2252,7 +2254,7 @@ the reset into the installed system is confirmed").
 **Replace cannot cover the inference account credential, and MUST say so.** This credential
 has no account behind it, so there is nothing to revoke against (`SEC-5` row 14). What Replace *can* do is revoke the session keys
 minted from it whose identifiers this store holds, and mint no more — which stops the harness's
-own use and does nothing about a thief's. Session keys minted on a lost phone stay valid until they
+own use and does nothing about a thief's. Session keys minted on a lost phone that nobody revoked stay valid until they
 expire; the cap only bounds what they can still spend. The only real remedy is to spend the balance down or move it, and the screen should
 offer that rather than implying the Replace flow handled it.
 
