@@ -651,7 +651,7 @@ Rows 18–20 use the versioned envelope in `STA-23`. Row 15 derives row 17 as we
 machine and relay credentials. Derivation indices, resource mappings and allocator counters
 are encrypted recoverable metadata (`STA-22b`); a seed alone cannot discover them. A restored
 seed is barred from new allocations until Replace. Losing an old seed or metadata prevents
-direct Replace but does not remove Robot's vendor-authenticated rescue route (`STA-17`).
+direct Replace; Robot's vendor-authenticated rescue route (`STA-17`) is held for now (`STA-16`).
 
 **Row 12 carries a caveat that MUST be stated wherever it is offered.** `place_secret`
 (`ARC-43`) keeps the secret out of the transcript and out of model context *on the way in*. It

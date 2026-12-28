@@ -1147,8 +1147,8 @@ identity, and the restriction is the parameter whose pair is
 
 With no sheet, or for machines missing from a stale sheet, Robot recovery installs keys from
 a fresh seed through vendor-authenticated rescue and re-reads host pins; it does not guess old
-indices. For cloud, `STA-15` says "recovery adds no destructive authority". A pass whose metadata is missing cannot be
-discovered or revoked from the seed alone: it must expire, its remaining quota may be lost,
+indices, and `STA-16` holds it for now. For cloud, `STA-15` says "recovery adds no destructive
+authority". A pass whose metadata is missing cannot be discovered or revoked from the seed alone: it must expire, its remaining quota may be lost,
 and a new pass uses the fresh seed. Neither vendor inventory nor the publisher is an index
 backup service. Export is recommended after each allocation, including on dedicated.
 
@@ -1406,9 +1406,9 @@ corruption cannot lose it; recovery remains necessary.
 
 Conceptual recovery navigation. In this figure, “Zero downtime” describes the intended
 key/pin recovery route, not preserved live-session authority, command completion, scan
-readiness, a delivery verdict or permission for new allocations. “Always works” names the
-design's dedicated-vendor rescue route, not integrated device/vendor evidence, and with no sheet
-that route has the limits `STA-15` names. Evidence and
+readiness, a delivery verdict or permission for new allocations. The rescue ceremony is the
+design's dedicated-vendor route, not integrated device/vendor evidence; it is held for now
+(`STA-16`), and `STA-15` names its other limits. Evidence and
 its remaining limits live at [OPN-3](./08-open-questions.md#gates-by-path-and-capability),
 [OPN-28](./08-open-questions.md#design-level-still-open) and
 [Capability applicability and admission](./07-conformance.md#capability-applicability-and-admission).
@@ -1422,19 +1422,21 @@ flowchart TD
     LOST([New phone, no local state]) --> AM{The machine's access model}
     AM -->|Sealed| SEALED["Nothing to recover.<br/>The channel ended at sealing,<br/>so a lost pin loses nothing"]
     AM -->|Maintained| VEND{Which vendor product?}
-    VEND -->|Dedicated / Robot| CER["Rescue ceremony<br/>register the new phone's client key ·<br/>activate rescue · pin the rescue host key<br/>from the API, no TOFU · install the new<br/>client pubkey from inside rescue ·<br/>re-read the installed host keys<br/><br/>Cost: two reboots. The sheet is<br/>optional here within STA-15's limits"]
+    VEND -->|"Dedicated / Robot<br/>with a current sheet"| ZERO
+    VEND -->|"Dedicated / Robot<br/>without one"| CER["Rescue ceremony<br/>register the new phone's client key ·<br/>activate rescue · pin the rescue host key<br/>from the API, no TOFU · install the new<br/>client pubkey from inside rescue ·<br/>re-read the installed host keys<br/><br/>Held: not offered until the<br/>export format exists (STA-16).<br/>Cost: two reboots"]
     VEND -->|Cloud| SHEET{Was a sheet exported?}
     SHEET -->|Yes| ZERO["Seed re-derives client keys ·<br/>sheet restores pins. Zero downtime"]
     SHEET -->|"No — MUST NOT happen:<br/>the sheet is mandatory<br/>on maintained cloud"| DR["No destructive authority added (STA-15).<br/>Recreate only where existing<br/>authorization permits; otherwise<br/>the operator acts at the vendor"]
     classDef good fill:#e8f5e9,stroke:#4a7c59
     classDef bad fill:#ffebee,stroke:#a54a4a
-    class SEALED,CER,ZERO good
+    class SEALED,ZERO good
     class DR bad
 ```
 
 **STA-15** The recovery sheet MUST be exported before a **maintained cloud** machine's setup
-completes. On Robot the ceremony always works, so there the sheet is an optimisation and stays
-optional, except that with no sheet the servers named in `STA-17`'s sentence that opens
+completes. On Robot the sheet stays optional. While `STA-16`'s hold stands, the harness cannot
+recover a Robot machine without a current sheet. Once it ends, the rescue ceremony recovers one,
+except that with no sheet the servers named in `STA-17`'s sentence that opens
 "So with no sheet" get no rescue rekey from the harness, no
 card of that rekey is approved whose admission would record its association as
 `quarantined/alias_unavailable`, which once the journal holds an unavailable-identity risk
@@ -1692,8 +1694,11 @@ unknown past, the unconfirmed mark on the machine's shown id (`STG-20`) and each
 an as-of observation. No acceptance is invented, and the unknown past never becomes empty
 history. A sheet exported before the stop does not carry it.
 
-The rescue rekey of a dedicated machine (`STA-17`) MUST NOT be enabled before the credential
-format specifies the export of both partial histories.
+**The rescue rekey of a dedicated machine (`STA-17`) MUST NOT be enabled before the credential
+format specifies the export of both partial histories.** This hold blocks only the recovery of a
+dedicated machine without a current sheet, not the delivery of one. While it stands, the screen
+that offers that delivery MUST say, before the operator accepts it, that without a current sheet
+the app cannot recover the machine for now.
 
 In the maintained-machine Restore case above, operator binding can precede contact. Failed or
 unavailable restored-pin/publication readiness alone does not prevent an eligible session's
@@ -1747,8 +1752,8 @@ the screen says the retired seed stays needed for it. Removing a migrated machin
 no seed the key was allocated under, so it is not such a step (below); the connection it runs
 over still needs the machine's own key checked.
 If the old seed or an index is missing, direct re-entry and pass revocation cannot finish.
-Robot machines can still be rekeyed through vendor-authenticated rescue (`STA-15`). For a
-cloud machine, `STA-15` says "recovery adds no destructive authority" and "Otherwise the
+Robot machines can then be rekeyed only through vendor-authenticated rescue (`STA-15`), which
+`STA-16` holds for now. For a cloud machine, `STA-15` says "recovery adds no destructive authority" and "Otherwise the
 operator acts at the vendor, where the vendor offers an actual route." At LNVPS a missing old seed or index
 also loses that machine's vendor key, so the harness can neither reinstall nor stop it; the
 machine remains shown as existing and billed. `STG-21a` says "Without the key, no read confirms deletion, and the placed-secret duties continue."
