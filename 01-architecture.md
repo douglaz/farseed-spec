@@ -59,10 +59,10 @@ about one:
   labels beside Delivered where applicable.
 
 **ARC-1b An operator's application may be given an inference key the harness mints for it, and
-that key outlives the session.** On the procured path (`ARC-31a`), at the model's request and on
-the operator's press, the harness mints an **application inference key** from the inference
-account credential (`SEC-5` row 14) for one application recorded on one machine of the bound
-set, and places it there under `place_secret`'s rules (`ARC-43`). It is that application's
+that key outlives the session.** On the procured path (`ARC-31a`), at the model's request or the
+operator's own, and on the operator's press, the harness mints an **application inference
+key** from the inference account credential (`SEC-5` row 14) for one application recorded on one
+machine of the bound set, and places it there under `place_secret`'s rules (`ARC-43`). It is that application's
 credential and never a session's key; of an application's key `ARC-1a` says "It is the
 operator's credential for the application, never a harness credential". `SEC-5` row 24 is its row
 ([ADR-0088](./docs/adr/0088-the-harness-mints-an-application-inference-key-that-outlives-the-session.md)).
@@ -75,7 +75,8 @@ What the harness owes:
   key"** and **"Don't"**. "Create key" approves the mint and the placement together, with no
   second press. "Don't" mints nothing, sends nothing to the aggregator and spends nothing, and
   the request returns to the model as declined. An unanswered card mints nothing, and a new
-  request composes a new card.
+  request composes a new card. The operator may ask by their own press, without a model: the same
+  checks run and the same card follows.
 - **The card states the terms.** It states what `place_secret`'s card states, except the
   sentence on a key the operator minted at its service and, on a multi-tenant machine,
   `ARC-43`'s statement of `ARC-37`'s rule and its not-spendable confirmation: in their place the
