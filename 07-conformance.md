@@ -1202,6 +1202,9 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       that arrived. Its own success answer settles it; one that names another machine or does not
       decode, one that says the record of the request has expired, and a failed append do not. The
       operator can dispose of it while no read succeeds.
+      With a box-plane command on that machine unresolved, an approved extension is sent once and the
+      command stays unresolved; with a cloud-plane call on it unresolved, or an abandonment or a
+      destructive continuation standing, none is sent.
       Escaped secret.
 
 ## The channel — `SEC-11`, `CHN-*`

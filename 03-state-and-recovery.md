@@ -540,6 +540,13 @@ where one is missing or old. The operator disposes of it, continuing as if done 
 also when no fresh read is available: a machine whose paid time is over is lost if nobody may extend
 it. The screen says that extending again may add the time twice, paid from the balance both times.
 
+An unresolved box-plane command does not bar such an extension of its machine: the extension sends
+the machine nothing and repeats no command, and a machine whose paid time ends is lost together with
+what the command did. The command keeps its record and bars everything else that it barred. Where the
+vendor had stopped the machine, the extension starts it again, and the command's job is read as after
+any other restart (`STA-20`). An unresolved cloud-plane call naming the machine, and an abandonment
+or a destructive continuation chosen for it, bar the extension as they bar any other operation.
+
 The deletion evidence record is distinct from
 a dispatched-call receipt: it names the recorded key, account result, associated id, complete
 listing omission and decoded exact-id error, and takes effect only after durable append. It
