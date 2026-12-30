@@ -67,7 +67,8 @@ Same-session context reconstruction and discarded unfinished turns are `STA-23`'
 **STA-8** A call that may have produced an external effect but has no terminal record MUST
 enter an unresolved state requiring evidence or operator inspection to leave. It MUST NOT be
 retried automatically and no timer may clear it. Establishing *what happened* by a status
-query is permitted and required where a tool supports one; doing it *again* is not. What the
+query is permitted and required where a tool supports one; doing it *again* is not. The exact
+repeat `STA-24` admits is such a query. What the
 unresolved state **blocks**, and for which resource, is `STA-20` and `STA-24`; an operator disposition ends
 that state without establishing the earlier call's outcome, and what it restricts afterwards is
 `STA-24`'s too. The state is derived and never journaled as its own event:
@@ -427,8 +428,19 @@ unresolved call is shown in its place: to the model as the tool result where a m
 it, to the operator on the screen. An approval already rendered does not clear
 the barrier; it is checked again at dispatch.
 
-One request may repeat an unresolved call: the exact repeat of a balance-credential mint, whose terms
-`SEC-4` owns.
+**An exact repeat may settle an unresolved call at a vendor that keeps request identities.** An
+adapter MAY declare an operation idempotent with a key strategy (`STA-5`) only where the vendor's
+contract gives one idempotency identity with one body at most one effect, answers a repeat with that
+effect's own result, and refuses, without executing it, an identity whose record it no longer keeps.
+For such an operation the operator may send exactly the same request again: the same intent, origin,
+account or balance, idempotency identity and body. It asks what happened to the approved call and is
+no second call. The screen shows the call and that it takes effect now if the first one never
+arrived. No timer, replay or model sends it, and a read that can settle the call comes first. The
+vendor's answer to it, durably appended, settles the call as an exact-call receipt, beside the
+operations listed below; no answer, or an answer that the record is no longer kept, settles nothing.
+Any other body, identity or origin is a new call behind the barrier. No LNVPS or Robot operation is
+declared so. The balance-credential mint is, with the further terms `SEC-4` gives it.
+`TauWeb.Dispatch` below does not carry this repeat.
 
 **The resource is what the intent record named, assigned or checked by the harness and never
 taken from the model.** For a machine it is the **approved machine entry** of the setup

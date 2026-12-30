@@ -1189,6 +1189,11 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       identity, both when the first one arrived and when it did not; no other mint is sent before
       that, and an unsealed credential is never used. Holds on machines and unresolved calls stand
       after a mint.
+      (f) For each operation the adapter declares idempotent with a key strategy (`STA-24`), lose
+      the answer of a request that arrived and of one that did not, then reload. Nothing is sent
+      until the operator presses; the repeat is byte for byte the first request, and one machine,
+      one deposit or one extension exists afterwards. Another body or identity is refused. An
+      answer that the vendor no longer keeps the record leaves the call unresolved.
       Escaped secret.
 
 ## The channel — `SEC-11`, `CHN-*`
