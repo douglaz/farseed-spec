@@ -1166,6 +1166,26 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       `key_id` is refused before binding; a version-8 payload restores with no keys.
       Escaped secret; money out.
 
+- [ ] **CNF-120 · BLOCKING** A prepaid vendor balance keeps its two credentials where `SEC-5` rows
+      27 and 28 put them, and is funded only when it can be reached again (`ARC-30`). With
+      marked synthetic credentials and a scripted vendor:
+      (a) Search the model input, journal, transcript, logs, diagnostics, sheet, machine state,
+      decrypted store and all requests: the balance credential is found only in the decrypted
+      store and in requests to the enrolment's origin, the recovery credential only in the
+      mint requests to that origin. A redirect and another origin receive neither.
+      (b) No deposit invoice is offered before the balance credential is sealed and the
+      operator's confirmation is recorded: check with a failed seal, a reload before the
+      confirmation and a lost enrolment answer. A paid deposit alone creates no machine.
+      (c) After Lock, reload and unlock an order goes on without the recovery credential. A sheet
+      or local-store backup import opens no balance by itself.
+      (d) Replace with the recovery credential ends with the old balance credential refused by
+      the vendor. Without it, and with a lost answer, Replace stays incomplete and says who can
+      still spend the balance.
+      (e) A lost mint answer, a failed seal and a recovery credential of another balance leave
+      the recorded balance shown without access, seal nothing under its name, and a new press
+      sends a new idempotency identity. Holds on machines and unresolved calls stand after a mint.
+      Escaped secret.
+
 ## The channel — `SEC-11`, `CHN-*`
 
 - [ ] **CNF-21 · BLOCKING** A host key that does not match the stored fingerprint halts the
@@ -3442,6 +3462,7 @@ promotion rule above.
 | The dedicated path: the construction test bed | 20 (relabel cases), 22, 38, 48, 53 (`delivery_reboot` cases), 55 (`delivery_reboot` case), 62–64, 80, 84, 85–86, 109 (job-read admission), 110, 117 | The Robot dedicated path's own checks, including item 20's relabel cases, only item 84's Robot rescue case, item 53's `delivery_reboot` cases, as the LNVPS-path required row lists them, item 55's `delivery_reboot` settlement case, and item 110's reset-into-rescue, harness-composed `delivery_reboot` and `replace_root_label` refusal cases, and item 117's rescue rekey cases. Item 22 also covers the ordinary ceremony's consumer-side destination source and admission; its signed-addition cases apply where the ceremony makes signed additions, while source-before-dial cases also cover pre-recorded passes. Their by-hand evidence stands (48 is recorded), construction exercises them on the test bed, and they pass on the integrated harness before a dedicated-server path is offered to an operator, which is not before the admission group's gates pass (`STG-23`). While `STA-16`'s hold stands, item 84's Robot rescue case and item 117, except the checks its (b) names for the hold, gate the rescue rekey and not that offer. Items 62–64 also apply to any typed adapter that rides the pinned tunnel, the LNVPS path's included if its vendor refuses a browser origin. |
 | Untyped scopes, the jump host, sets above one | 7, 12, 14, 23, 27, 29, 31, 33, 42, 91–93, 95 (cases (e) and (f)'s A/B assertions), 96–98, 104–106 | Before enabling an untyped scope, an untyped vendor scope, the jump-host route or a bound set of more than one machine. Item 95's cases (e) and (f) cover A/B output release only after both pastes until M's destruction is confirmed, and the releases and refusals after it; case (e) also covers the copied key on A redacted. Items 7 and 91 cover set growth, subsets and two-machine sets; items 12, 14 and 29 their untyped-scope cases; item 23 the jump-host label; item 42 the untyped-scope half of the trust display; item 93 the jump-host, untyped-scope and larger-set modes, each accepted at the act it governs and restated, with their re-entry and reinstall cases; item 104 an invoice decoded from an untyped response, where the vendor invoices; item 105 the untyped hold's every-job, same-origin, successor and permission-lifetime cases. Item 92's multi-tenant case gates sets above one; its independence-bound case gates the first profile that declares a bound. Repeat item 17 against real untyped responses. |
 | Application inference keys | 118 | Before the harness offers `place_inference_key` (`ARC-1b`), on the procured path; until it passes, the request is refused, no card offers "Create key", and no key card presents `ARC-36a`'s classification question. Every case, the operator's Revoke and the key card's question included, passes on the integrated harness. |
+| A vendor with a prepaid balance and no account | 120 | Before such a vendor is offered (`ARC-30`, `SEC-5` rows 27 and 28), with item 20's cases for the machines bought there. |
 | Post-harness handoff | 8, 77 | Before enabling any profile that declares one; none is enabled before the admission group's gates pass (`STG-23`). |
 | Scanner and advisory monitoring | 9, 36 | Also complete item 50's scanner case before exposing scanner results. |
 | Paid/public relay access | 57–60, 65, 76 | Before enrolment opens beyond the publisher's fixed record, including item 60's signed pass revocation. The LNVPS path uses item 20's manual retirement route and still requires 81 and 87. |

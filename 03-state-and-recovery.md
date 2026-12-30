@@ -903,7 +903,8 @@ recoverable through the vendor's own processes, and it is the party that knows w
 exist. At LNVPS, the vendor identity is to derive from the seed under the decision in ADR-0042;
 inventory and credentials therefore share a root. T44 must make that decision operative in
 the credential format and recovery rules before the LNVPS path delivers a machine to an operator. The table below describes
-the separate-account case and the current credential format, not an available LNVPS Restore.
+the separate-account case, the prepaid balance of an account-free vendor and the current credential
+format, not an available LNVPS Restore.
 
 | Dies with the phone | Survives |
 |---|---|
@@ -914,8 +915,8 @@ the separate-account case and the current credential format, not an available LN
 | The exposure ledger | The app URL |
 | | The recovery sheet, **if exported** |
 | **The inference account credential**, unless exported: it is bearer, there is no account behind it, and nothing re-derives it | The inference balance — **only** through the sheet (`SEC-5` row 14) |
-| **The vendor balance credential** of an account-free vendor (`SEC-5` row 27) | The balance and its machines — **only** through the recovery credential the operator saved (`SEC-5` row 28) |
-| The vendor API credential and BYO session key — deliberately memory only; the procured paid key is sealed locally but lost with the store, never made usable by import | |
+| **The vendor balance credential** of an account-free vendor (`SEC-5` row 27); a copy of the store still holds it | The balance and its machines — **only** through the recovery credential the operator saved (`SEC-5` row 28) |
+| The vendor API credential (`SEC-5` row 1) and BYO session key — deliberately memory only; the procured paid key is sealed locally but lost with the store, never made usable by import | |
 
 **Transcripts and provenance are gone and stated as gone.** They were records, not secrets;
 nothing re-derives the past.
@@ -1169,7 +1170,9 @@ length, including none. Before a store is created, or the passphrase changed, wi
 - with a short one, anyone who holds a copy of this browser profile's data can guess it offline
   and then open the store;
 - in both cases, opening the store gives the seed, which reaches every maintained machine and
-  relay pass, and any inference account credential it holds, which spends its balance;
+  relay pass, and any inference account credential it holds, which spends its balance, and any
+  vendor balance credential it holds (`SEC-5` row 27), which spends that balance and can delete the
+  machines bought with it; changing the passphrase later protects no copy already taken;
 - with a non-empty one, the publisher cannot recover the passphrase.
 
 A store with such a passphrase is created, or the passphrase so changed, only by the operator's
@@ -1180,8 +1183,8 @@ with nothing typed. At unlock, unlike create or change, Enter in the empty field
 Unlock.
 
 A random data
-key encrypts the journal, snapshots, seed, pins, ledger, inference account credential and
-placed-secret scan references (`SEC-5` row 23);
+key encrypts the journal, snapshots, seed, pins, ledger, inference account credential, vendor
+balance credentials (`SEC-5` row 27) and placed-secret scan references (`SEC-5` row 23);
 only a passphrase-wrapped data key persists. The credential format defines the local envelopes, KDF and authentication rules,
 including the authenticated fenced-key birth extension for fresh local stores. There is no plaintext or device-synced fallback.
 An empty passphrase uses the same format: the random data key encrypts the store and the
@@ -1459,6 +1462,7 @@ checklist:
 | Seed backup | Re-derives keys for recorded identities. |
 | Current recovery sheet (a passphrase-encrypted file) | Carries the metadata and recovery records needed alongside the seed. |
 | Recovery-sheet passphrase | Decrypts the sheet. |
+| Vendor recovery credential, one per prepaid vendor balance (`SEC-5` row 28) | Reaches that balance and its machines from another phone, and ends the access of a lost one. It is not in the sheet. |
 
 The interface says plainly: **“For this recovery path, the seed alone is insufficient.”**
 The checklist explains the seed-and-sheet path; the dedicated rescue exception is described
@@ -1736,8 +1740,17 @@ empty (`STA-23`), so the flows are named and distinct, and the screen says which
   The UI MUST NOT claim the old pass revoked before that confirmation. The old sheet belongs to
   the retired seed, so Replace ends with an export of the new seed's sheet (`STA-15`); until it
   is saved, the machines are shown as having no current sheet.
+  A prepaid vendor balance is not reached by the seed. For each one the lost phone held,
+  Replace mints a new vendor balance credential from the operator's vendor recovery credential
+  (`SEC-5` rows 27 and 28), and old-access retirement stays incomplete until the vendor's answer
+  confirms it. The sheet carries neither credential, so the screen asks whether there was such a
+  balance. Without the recovery credential the screen says that whoever opens the old store can
+  still spend the balance and delete its machines. A new credential undoes no earlier spending or
+  deletion.
 - **Restore** (for a phone that died in hand): the same seed plus sheet re-derives the same
   keys and reuses the old host pin, with no first contact, explicitly presented as non-revoking.
+  A prepaid vendor balance needs its vendor recovery credential here too; the credential it mints
+  ends the old one, which revokes nothing else.
 
 Before importing a recovery sheet or local-store backup, the screen MUST explain the allocation
 limit: `STA-22b` says "every imported seed may restore listed identities but MUST NOT allocate

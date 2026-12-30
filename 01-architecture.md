@@ -1770,6 +1770,16 @@ order or renew response. If neither response supplies an invoice, no invoice is 
 wallet. In `OPN-24`'s phase B the order response carried none and the renew response supplied
 it (`docs/findings/2026-10-11-lnvps-phase-b.md`).
 
+**A deposit into a prepaid vendor balance is offered only when the balance can be reached again.**
+At an account-free vendor the invoice funds a balance, not one machine. Before the harness hands
+the wallet the first deposit's invoice, the vendor balance credential MUST be durably sealed and the
+operator's confirmation of having saved the vendor recovery credential durably recorded (`SEC-5`
+rows 27 and 28). The invoice is the one harness code read from the vendor's recorded response to
+that deposit, at the enrolment's exact origin. Its amount, its expiry, the smallest amount that opens
+the balance and the vendor's refund terms are shown before the operator pays. A paid deposit approves
+no machine: each creation and extension needs its own approval with its own maximum cost (`ARC-15`,
+`STA-24`).
+
 **ARC-31** Payment evidence MUST NOT be overstated. A **settled invoice** proves the
 operator funded credits at a provider and bounds which proxies are available; it does not
 prove which machine used which proxy, because one top-up buys many queries. Per-machine routing
