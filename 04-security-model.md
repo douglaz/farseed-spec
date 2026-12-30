@@ -260,9 +260,12 @@ opens a deposit (`ARC-30`) and mints a new balance credential (`SEC-5` rows 27 a
 the operator's press and only through that vendor's typed adapter. It MUST NOT create, extend or
 delete a machine, drive a model, or bind or borrow a session. After a lost answer to an
 enrolment, or a recovery credential the operator did not confirm as saved, the way on is a new
-enrolment; no deposit was offered for the earlier one (`ARC-30`). A lost answer to a mint, or a
-failed seal, leaves the balance without access and shown so, until the operator presses again and
-supplies row 28; that press is a new mint with a new idempotency identity, never a replay.
+enrolment; no deposit was offered for the earlier one (`ARC-30`). A lost answer to a mint is
+unresolved under `STA-24`, and the harness shows the balance without access and the old credential's
+state as unknown. The same request under the same idempotency identity settles it: the vendor
+answers with the credential, or that this mint already happened. Only after that second answer is
+durably recorded, or after a failed seal, may the operator press for a new mint under a new
+idempotency identity.
 `STA-24`'s holds on that vendor's machines and calls stand across a mint.
 
 **An Abandon approval MAY also authorize follow-up deletion reads** only for the abandoned
@@ -489,9 +492,14 @@ enter a session, a model context, a machine, the transcript, a log, a diagnostic
 sheet, and both are removed from a vendor's answer before it is recorded or shown anywhere else.
 Each is sent only to the exact HTTPS origin of its enrolment, with redirects refused. The harness
 clears row 28 from memory when its display or entry ends, on Lock and on pagehide.
-A row 27 is used only after it is durably sealed in the local store. One minted from row 28 is
-sealed only after a read made with it names the balance recorded for that enrolment, where one is
-recorded; otherwise the screen names the balance it opens, and the operator confirms it.
+A row 27 is used only after it is durably sealed in the local store.
+
+**The recovery credential is matched to its balance before anything is sent.** At enrolment the store
+keeps the enrolment's origin and a SHA-256 digest of row 28, which is a random value the vendor made.
+A mint for a recorded balance MUST first compare the digest of what the operator entered, and a
+different one is refused with no request. A store with no such record, as after a lost phone, can only
+say that it opened the balance this recovery credential belongs to (`STA-17`). No import of a sheet
+or a local-store backup makes row 27 usable: the balance is opened again from row 28.
 
 For rows 5, 6, 12 and 23, LNVPS destruction means the durably recorded deletion confirmation.
 For its predicate, see `STG-21a`; for abandonment, see `ARC-22`.

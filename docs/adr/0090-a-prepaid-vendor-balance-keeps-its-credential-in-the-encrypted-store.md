@@ -26,8 +26,9 @@ sent could not be read again until then.
 
 ## What it costs
 
-Whoever opens the local store can spend the balance and delete the machines bought with it. With an empty or short
-passphrase that is anyone holding a copy of the store (`SEC-5` row 18), as for the inference balance. The balance
+Whoever opens the local store can spend the balance and delete the machines bought with it. With an empty
+passphrase that is anyone holding a copy of the store, at once; with a short one, anyone who guesses it offline
+(`SEC-5` row 18), as for the inference balance. The balance
 cannot be paid out, so what can be lost is the balance and those machines. A new spending credential from row 28 ends
 the one in a lost or copied store; it undoes no earlier spending.
 

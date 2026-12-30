@@ -1776,7 +1776,9 @@ the wallet the first deposit's invoice, the vendor balance credential MUST be du
 operator's confirmation of having saved the vendor recovery credential durably recorded (`SEC-5`
 rows 27 and 28). The invoice is the one harness code read from the vendor's recorded response to
 that deposit, at the enrolment's exact origin. Its amount, its expiry, the smallest amount that opens
-the balance and the vendor's refund terms are shown before the operator pays. A paid deposit approves
+the balance and the vendor's refund terms are shown before the operator pays, with the statement that
+losing both credentials loses the balance. In a store whose passphrase is empty or short, `STA-23`'s
+statement is shown there too, and the operator confirms it. A paid deposit approves
 no machine: each creation and extension needs its own approval with its own maximum cost (`ARC-15`,
 `STA-24`).
 

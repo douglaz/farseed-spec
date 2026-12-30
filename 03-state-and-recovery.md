@@ -915,7 +915,7 @@ format, not an available LNVPS Restore.
 | The exposure ledger | The app URL |
 | | The recovery sheet, **if exported** |
 | **The inference account credential**, unless exported: it is bearer, there is no account behind it, and nothing re-derives it | The inference balance — **only** through the sheet (`SEC-5` row 14) |
-| **The vendor balance credential** of an account-free vendor (`SEC-5` row 27); a copy of the store still holds it | The balance and its machines — **only** through the recovery credential the operator saved (`SEC-5` row 28) |
+| **The vendor balance credential** of an account-free vendor (`SEC-5` row 27); a copy of the store still holds it | The balance and vendor access to its machines — **only** through the recovery credential the operator saved (`SEC-5` row 28) |
 | The vendor API credential (`SEC-5` row 1) and BYO session key — deliberately memory only; the procured paid key is sealed locally but lost with the store, never made usable by import | |
 
 **Transcripts and provenance are gone and stated as gone.** They were records, not secrets;
@@ -1740,13 +1740,14 @@ empty (`STA-23`), so the flows are named and distinct, and the screen says which
   The UI MUST NOT claim the old pass revoked before that confirmation. The old sheet belongs to
   the retired seed, so Replace ends with an export of the new seed's sheet (`STA-15`); until it
   is saved, the machines are shown as having no current sheet.
-  A prepaid vendor balance is not reached by the seed. For each one the lost phone held,
-  Replace mints a new vendor balance credential from the operator's vendor recovery credential
-  (`SEC-5` rows 27 and 28), and old-access retirement stays incomplete until the vendor's answer
-  confirms it. The sheet carries neither credential, so the screen asks whether there was such a
-  balance. Without the recovery credential the screen says that whoever opens the old store can
-  still spend the balance and delete its machines. A new credential undoes no earlier spending or
-  deletion.
+  A prepaid vendor balance is reached by neither the seed nor the sheet, so the screen asks which
+  ones the lost phone held. Replace mints a new vendor balance credential from each vendor recovery
+  credential the operator supplies (`SEC-5` rows 27 and 28). The vendor's answer retires the old
+  access to the balance that this recovery credential belongs to, and the screen names no other
+  balance as retired. Old-access retirement stays incomplete while a balance the operator named has no such
+  answer; the screen then says that whoever opens the old store may still spend that balance and
+  delete its machines. That no further balance exists is shown as the operator's statement. A new
+  credential undoes no earlier spending or deletion.
 - **Restore** (for a phone that died in hand): the same seed plus sheet re-derives the same
   keys and reuses the old host pin, with no first contact, explicitly presented as non-revoking.
   A prepaid vendor balance needs its vendor recovery credential here too; the credential it mints

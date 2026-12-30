@@ -1176,14 +1176,18 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       (b) No deposit invoice is offered before the balance credential is sealed and the
       operator's confirmation is recorded: check with a failed seal, a reload before the
       confirmation and a lost enrolment answer. A paid deposit alone creates no machine.
-      (c) After Lock, reload and unlock an order goes on without the recovery credential. A sheet
-      or local-store backup import opens no balance by itself.
+      Losing both credentials, and an empty or short passphrase, are stated before the first one.
+      (c) After Lock, reload and unlock an order goes on without the recovery credential. After a
+      sheet or local-store backup import, an otherwise approved call to the vendor is refused
+      until the balance is opened from the recovery credential.
       (d) Replace with the recovery credential ends with the old balance credential refused by
-      the vendor. Without it, and with a lost answer, Replace stays incomplete and says who can
-      still spend the balance.
-      (e) A lost mint answer, a failed seal and a recovery credential of another balance leave
-      the recorded balance shown without access, seal nothing under its name, and a new press
-      sends a new idempotency identity. Holds on machines and unresolved calls stand after a mint.
+      the vendor. With no recovery credential, a lost answer, or one of two named balances
+      unanswered, retirement stays incomplete, and no balance without an answer is called retired.
+      (e) For a recorded balance, the recovery credential of another one is refused with no
+      request. A lost mint answer is settled by the same request under the same identity, both when
+      the first one arrived and when it did not; no other mint is sent before that. After a failed
+      seal nothing is used, and a new press sends a new identity. Holds on machines and
+      unresolved calls stand after a mint.
       Escaped secret.
 
 ## The channel — `SEC-11`, `CHN-*`
