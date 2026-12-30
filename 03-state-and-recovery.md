@@ -914,6 +914,7 @@ the separate-account case and the current credential format, not an available LN
 | The exposure ledger | The app URL |
 | | The recovery sheet, **if exported** |
 | **The inference account credential**, unless exported: it is bearer, there is no account behind it, and nothing re-derives it | The inference balance — **only** through the sheet (`SEC-5` row 14) |
+| **The vendor balance credential** of an account-free vendor (`SEC-5` row 27) | The balance and its machines — **only** through the recovery credential the operator saved (`SEC-5` row 28) |
 | The vendor API credential and BYO session key — deliberately memory only; the procured paid key is sealed locally but lost with the store, never made usable by import | |
 
 **Transcripts and provenance are gone and stated as gone.** They were records, not secrets;
