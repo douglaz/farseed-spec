@@ -428,7 +428,8 @@ it, to the operator on the screen. An approval already rendered does not clear
 the barrier; it is checked again at dispatch.
 
 One request may repeat an unresolved call: the exact repeat of a balance-credential mint, whose terms
-`SEC-4` owns.
+`SEC-4` owns. Its answer, once durably recorded under those terms, settles that mint; the receipt limit
+below governs machine operations and does not reach it.
 
 **The resource is what the intent record named, assigned or checked by the harness and never
 taken from the model.** For a machine it is the **approved machine entry** of the setup
@@ -483,7 +484,14 @@ machines it already covered; whether the pause reaches anything more in a succes
 undecided (`TASKS.md` T47). This pause is not carried by `TauWeb.Dispatch` below. The inference request (`ARC-31a`) keeps its unresolved intent under
 `STA-8`, shown as unaccounted spend against the session key's cap, and does **not** bar the next
 request: its only effect is bounded spend, and the next request is the session's only way to
-continue.
+continue. A deposit request into a prepaid vendor balance (`ARC-30`) keeps its unresolved intent
+in the same way and does **not** bar the operator's next deposit request: its only effect is an
+invoice, and money moves only when the operator pays one that the harness showed. The operator's
+next press is a fresh deposit intent with its own idempotency identity; from then on a late answer
+to the earlier one is recorded and its invoice is never handed to the wallet. This reaches no
+creation or extension of a machine: after a lost answer to one of those the barrier stands until
+admissible evidence or the operator's disposition clears it, whatever the vendor promises about a
+repeated request.
 
 **What clears it.** Evidence is the observation the operation's own reconciliation contract
 admits, or its expressly admitted exact-call receipt — for Robot, `STG-4`'s predicates, read from the vendor or from a pin-checked handshake
