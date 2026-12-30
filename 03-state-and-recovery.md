@@ -428,7 +428,7 @@ it, to the operator on the screen. An approval already rendered does not clear
 the barrier; it is checked again at dispatch.
 
 One request may repeat an unresolved call: the exact repeat of a balance-credential mint, whose terms
-`SEC-4` owns. Its answer, once durably recorded as `SEC-4` says, settles that mint; the receipt limit
+`SEC-4` owns. Its answer, once durably recorded under those terms, settles that mint; the receipt limit
 below governs machine operations and does not reach it.
 
 **The resource is what the intent record named, assigned or checked by the harness and never
