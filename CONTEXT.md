@@ -720,6 +720,12 @@ expiry passes, or the operator revokes it. Decided 2026-11-16 (ADR-0088).
 _Avoid_: session inference key (that one never reaches a machine and ends with the session),
 "the application's API key" (says nothing about who minted it)
 
+**Vendor balance credential** vs **vendor recovery credential** · `SEC-5` rows 27 and 28
+At a vendor with a prepaid balance and no account, the first spends the balance and is kept in the
+encrypted store; the second mints a new one, ends the old one, and is kept by the operator alone.
+Decided 2026-12-30 (ADR-0090).
+_Avoid_: "the vendor token" for either one; vendor account (there is none)
+
 ### Money
 
 **Recurring cost** · `ARC-29`
