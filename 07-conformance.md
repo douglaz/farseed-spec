@@ -1190,10 +1190,11 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       that, and an unsealed credential is never used. Holds on machines and unresolved calls stand
       after a mint.
       (f) Lose the answer of a deposit request that arrived and of one that did not, then reload.
-      Nothing is sent until the operator presses; the next deposit request then goes out, only the
-      invoice shown can be paid, and the lost request stays recorded as unresolved. Lose the
-      answer of a creation and of an extension: no further creation or extension for that machine
-      is sent before a read or a disposition clears it (`STA-24`).
+      No deposit request is sent until the operator presses; the press then sends one with a new
+      idempotency identity, and the lost one stays recorded as unresolved. Deliver the first
+      answer late: only the new invoice is handed to the wallet. Lose the answer of a creation and
+      of an extension: no further creation or extension for that machine is sent before admissible
+      evidence or a disposition clears it (`STA-24`).
       Escaped secret.
 
 ## The channel — `SEC-11`, `CHN-*`

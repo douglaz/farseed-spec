@@ -485,9 +485,12 @@ undecided (`TASKS.md` T47). This pause is not carried by `TauWeb.Dispatch` below
 request: its only effect is bounded spend, and the next request is the session's only way to
 continue. A deposit request into a prepaid vendor balance (`ARC-30`) keeps its unresolved intent
 in the same way and does **not** bar the operator's next deposit request: its only effect is an
-invoice, and money moves only when the operator pays one that the harness showed. This reaches no
-creation or extension of a machine: after a lost answer to one of those, only a read or the
-operator's disposition clears the barrier, whatever the vendor promises about a repeated request.
+invoice, and money moves only when the operator pays one that the harness showed. The operator's
+next press is a fresh deposit intent with its own idempotency identity; from then on a late answer
+to the earlier one is recorded and its invoice is never handed to the wallet. This reaches no
+creation or extension of a machine: after a lost answer to one of those the barrier stands until
+admissible evidence or the operator's disposition clears it, whatever the vendor promises about a
+repeated request.
 
 **What clears it.** Evidence is the observation the operation's own reconciliation contract
 admits, or its expressly admitted exact-call receipt — for Robot, `STG-4`'s predicates, read from the vendor or from a pin-checked handshake
