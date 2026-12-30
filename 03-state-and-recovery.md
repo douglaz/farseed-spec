@@ -525,8 +525,9 @@ success answer confirms it when it is the answer to exactly that dispatched requ
 browser-terminated TLS from the enrolment's origin, and decodes as that vendor's contract for an
 accepted extension, naming the approved machine. It establishes that the vendor accepted the added
 time, not that a stopped machine runs again: that is a later read. A refusal received the same way
-settles it as refused only when the vendor's contract says that this request took nothing from the
-balance; an answer that the record of the request has expired does not say that. The answer is
+settles it as refused only when the vendor's contract says that this request was not applied and
+neither charged nor reserved anything of the balance; an answer that the record of the request has
+expired does not say that. The answer is
 durably recorded, bound to the exact approved call, enrolment and machine, before it takes effect.
 This record is separate from the receipts of the table above, which are LNVPS's, and gives no other
 call a receipt.
