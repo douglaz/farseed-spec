@@ -524,14 +524,20 @@ not destruction. Only LNVPS approvals carry a receipt binding; Robot's reset rem
 success answer confirms it when it is the answer to exactly that dispatched request, received over
 browser-terminated TLS from the enrolment's origin, and decodes as that vendor's contract for an
 accepted extension, naming the approved machine. It establishes that the vendor accepted the added
-time, not that a stopped machine runs again: that is a later read. A refusal that the vendor's
-contract defines as final, received the same way, settles it as refused. After a lost,
-malformed or unrecognized answer the extension stays unresolved. A later end of the paid time read
-from the vendor does not settle it, whatever the difference: that end also moves with the exchange
-rate and with an extension made elsewhere. The harness shows the end recorded before the request
-beside the end and state read now, and the operator disposes of it: continuing as if done or as if
-not done. The screen says that extending again may add the time twice, paid from the balance both
-times. This answer is no entry in the table above and gives no other call a receipt.
+time, not that a stopped machine runs again: that is a later read. A refusal received the same way
+settles it as refused only when the vendor's contract says that this request took nothing from the
+balance; an answer that the record of the request has expired does not say that. The answer is
+durably recorded, bound to the exact approved call, enrolment and machine, before it takes effect.
+This record is separate from the receipts of the table above, which are LNVPS's, and gives no other
+call a receipt.
+
+After a lost, malformed or unrecognized answer, or a failed append, the extension stays unresolved.
+A later end of the paid time read from the vendor does not settle it, whatever the difference: that
+end also moves with the exchange rate and with an extension made elsewhere. The harness shows the
+end recorded before the request beside the end and state read now, each with its time, and says so
+where one is missing or old. The operator disposes of it, continuing as if done or as if not done,
+also when no fresh read is available: a machine whose paid time is over is lost if nobody may extend
+it. The screen says that extending again may add the time twice, paid from the balance both times.
 
 The deletion evidence record is distinct from
 a dispatched-call receipt: it names the recorded key, account result, associated id, complete

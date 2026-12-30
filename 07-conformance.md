@@ -1190,7 +1190,8 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       that, and an unsealed credential is never used. The vendor's refusal of an unknown recovery
       credential settles the mint too, also after a lost answer, and then another recovery
       credential is no longer barred by it; a server error or an unrecognized refusal settles
-      nothing. Holds on machines and unresolved calls stand after a mint.
+      nothing. With an unknown credential that belongs to no recorded balance, no balance is called
+      retired or gone. Holds on machines and unresolved calls stand after a mint.
       (f) Lose the answer of a deposit request that arrived and of one that did not, then reload.
       No deposit request is sent until the operator presses; the press then sends one with a new
       idempotency identity, and the lost one stays recorded as unresolved. Deliver the first
@@ -1199,7 +1200,8 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       evidence or a disposition clears it (`STA-24`). For the extension, a later end of the paid
       time clears nothing: check with an end moved by the exchange rate alone and with an extension
       that arrived. Its own success answer settles it; one that names another machine or does not
-      decode does not.
+      decode, one that says the record of the request has expired, and a failed append do not. The
+      operator can dispose of it while no read succeeds.
       Escaped secret.
 
 ## The channel — `SEC-11`, `CHN-*`

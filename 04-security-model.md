@@ -267,10 +267,15 @@ request is permitted for that balance: the operator's repeat of exactly the same
 origin, recovery credential and idempotency identity. The vendor answers it with the credential, or
 that this mint already happened, or, by the refusal its contract defines for this, that it knows no
 such recovery credential. That refusal does not say whether the earlier request arrived, but it
-settles the mint: an enrolment the vendor no longer knows has no balance credential that opens
-anything. Any other refusal or unrecognized answer settles nothing. Only when one of the three is
-durably recorded may the operator press for a new mint under a new idempotency identity. After the
-last one the settled mint bars neither another recovery credential nor a new enrolment.
+settles the mint, whose intent names the origin and a digest of the recovery credential before the
+request is sent: a recovery credential the vendor does not know has no balance credential that opens
+anything. It speaks only of the credential that was sent. It retires no balance that the harness has
+not recorded under that same credential, and the screen says that the code opened nothing, not that
+a balance is gone. Any other refusal or unrecognized answer settles nothing. Only when one of the
+three is durably recorded may the operator press for a new mint under a new idempotency identity.
+After the last one the settled mint bars neither another recovery credential nor a new enrolment.
+Where a deposit was opened for the earlier enrolment, its record stays visible, and the screen says
+that money paid there may be lost under the vendor's terms.
 `STA-24`'s holds on that vendor's machines and calls stand across a mint.
 
 **An Abandon approval MAY also authorize follow-up deletion reads** only for the abandoned
