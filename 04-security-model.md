@@ -265,8 +265,12 @@ answer was lost, or whose credential was not durably sealed, is unresolved under
 harness shows the balance without access and the old credential's state as unknown. While it is, one
 request is permitted for that balance: the operator's repeat of exactly the same one, with the same
 origin, recovery credential and idempotency identity. The vendor answers it with the credential, or
-that this mint already happened. Only when one of the two is durably recorded may the operator press
-for a new mint under a new idempotency identity.
+that this mint already happened, or, by the refusal its contract defines for this, that it knows no
+such recovery credential. That refusal does not say whether the earlier request arrived, but it
+settles the mint: an enrolment the vendor no longer knows has no balance credential that opens
+anything. Any other refusal or unrecognized answer settles nothing. Only when one of the three is
+durably recorded may the operator press for a new mint under a new idempotency identity. After the
+last one the settled mint bars neither another recovery credential nor a new enrolment.
 `STA-24`'s holds on that vendor's machines and calls stand across a mint.
 
 **An Abandon approval MAY also authorize follow-up deletion reads** only for the abandoned

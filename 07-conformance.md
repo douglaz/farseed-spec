@@ -1187,14 +1187,19 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       (e) For a recorded balance, the recovery credential of another one is refused with no
       request. A lost mint answer and a failed seal are settled by the same request under the same
       identity, both when the first one arrived and when it did not; no other mint is sent before
-      that, and an unsealed credential is never used. Holds on machines and unresolved calls stand
-      after a mint.
+      that, and an unsealed credential is never used. The vendor's refusal of an unknown recovery
+      credential settles the mint too, also after a lost answer, and then another recovery
+      credential is no longer barred by it; a server error or an unrecognized refusal settles
+      nothing. Holds on machines and unresolved calls stand after a mint.
       (f) Lose the answer of a deposit request that arrived and of one that did not, then reload.
       No deposit request is sent until the operator presses; the press then sends one with a new
       idempotency identity, and the lost one stays recorded as unresolved. Deliver the first
       answer late: only the new invoice is handed to the wallet. Lose the answer of a creation and
       of an extension: no further creation or extension for that machine is sent before admissible
-      evidence or a disposition clears it (`STA-24`).
+      evidence or a disposition clears it (`STA-24`). For the extension, a later end of the paid
+      time clears nothing: check with an end moved by the exchange rate alone and with an extension
+      that arrived. Its own success answer settles it; one that names another machine or does not
+      decode does not.
       Escaped secret.
 
 ## The channel — `SEC-11`, `CHN-*`

@@ -503,7 +503,8 @@ Receipt evidence binds the successful response to the exact dispatched call, sig
 account and target, received over browser-terminated vendor TLS, with its operation-specific
 interpretation. A generic 2xx, an unrelated response or an unvalidated/malformed body is
 insufficient. Receipt authority is limited to order, stop and restart;
-no other mutation response becomes confirmation. For their predicates, see `STG-21a`.
+no other mutation response becomes confirmation, except a prepaid vendor's answer to an extension
+(below). For their predicates, see `STG-21a`.
 The formal receipt operation mapping is:
 
 <!-- formal: TauWeb.Render.receiptTable -->
@@ -518,6 +519,20 @@ The formal receipt operation mapping is:
 not destruction. Only LNVPS approvals carry a receipt binding; Robot's reset remains read-confirmed.
 `TauWeb.Dispatch.cloud_observation_sources` retains read provenance refusal;
 `TauWeb.Dispatch.cloud_receipt_correlated` states exact receipt correlation.
+
+**An extension bought from a prepaid vendor balance (`ARC-30`) is settled by its own answer.** Its
+success answer confirms it when it is the answer to exactly that dispatched request, received over
+browser-terminated TLS from the enrolment's origin, and decodes as that vendor's contract for an
+accepted extension, naming the approved machine. It establishes that the vendor accepted the added
+time, not that a stopped machine runs again: that is a later read. A refusal that the vendor's
+contract defines as final, received the same way, settles it as refused. After a lost,
+malformed or unrecognized answer the extension stays unresolved. A later end of the paid time read
+from the vendor does not settle it, whatever the difference: that end also moves with the exchange
+rate and with an extension made elsewhere. The harness shows the end recorded before the request
+beside the end and state read now, and the operator disposes of it: continuing as if done or as if
+not done. The screen says that extending again may add the time twice, paid from the balance both
+times. This answer is no entry in the table above and gives no other call a receipt.
+
 The deletion evidence record is distinct from
 a dispatched-call receipt: it names the recorded key, account result, associated id, complete
 listing omission and decoded exact-id error, and takes effect only after durable append. It
