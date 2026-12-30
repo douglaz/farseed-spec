@@ -260,12 +260,13 @@ opens a deposit (`ARC-30`) and mints a new balance credential (`SEC-5` rows 27 a
 the operator's press and only through that vendor's typed adapter. It MUST NOT create, extend or
 delete a machine, drive a model, or bind or borrow a session. After a lost answer to an
 enrolment, or a recovery credential the operator did not confirm as saved, the way on is a new
-enrolment; no deposit was offered for the earlier one (`ARC-30`). A lost answer to a mint is
-unresolved under `STA-24`, and the harness shows the balance without access and the old credential's
-state as unknown. The same request under the same idempotency identity settles it: the vendor
-answers with the credential, or that this mint already happened. Only after that second answer is
-durably recorded, or after a failed seal, may the operator press for a new mint under a new
-idempotency identity.
+enrolment; no deposit was offered for the earlier one (`ARC-30`). A mint whose
+answer was lost, or whose credential was not durably sealed, is unresolved under `STA-24`, and the
+harness shows the balance without access and the old credential's state as unknown. While it is, one
+request is permitted for that balance: the operator's repeat of exactly the same one, with the same
+origin, recovery credential and idempotency identity. The vendor answers it with the credential, or
+that this mint already happened. Only when one of the two is durably recorded may the operator press
+for a new mint under a new idempotency identity.
 `STA-24`'s holds on that vendor's machines and calls stand across a mint.
 
 **An Abandon approval MAY also authorize follow-up deletion reads** only for the abandoned

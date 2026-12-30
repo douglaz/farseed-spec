@@ -1182,12 +1182,13 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       until the balance is opened from the recovery credential.
       (d) Replace with the recovery credential ends with the old balance credential refused by
       the vendor. With no recovery credential, a lost answer, or one of two named balances
-      unanswered, retirement stays incomplete, and no balance without an answer is called retired.
+      unanswered, retirement stays incomplete, no balance without an answer is called retired, and the overall
+      vendor retirement is shown as unknown beyond the ones answered for.
       (e) For a recorded balance, the recovery credential of another one is refused with no
-      request. A lost mint answer is settled by the same request under the same identity, both when
-      the first one arrived and when it did not; no other mint is sent before that. After a failed
-      seal nothing is used, and a new press sends a new identity. Holds on machines and
-      unresolved calls stand after a mint.
+      request. A lost mint answer and a failed seal are settled by the same request under the same
+      identity, both when the first one arrived and when it did not; no other mint is sent before
+      that, and an unsealed credential is never used. Holds on machines and unresolved calls stand
+      after a mint.
       Escaped secret.
 
 ## The channel — `SEC-11`, `CHN-*`

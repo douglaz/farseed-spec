@@ -427,6 +427,9 @@ unresolved call is shown in its place: to the model as the tool result where a m
 it, to the operator on the screen. An approval already rendered does not clear
 the barrier; it is checked again at dispatch.
 
+One request may repeat an unresolved call: the exact repeat of a balance-credential mint, whose terms
+`SEC-4` owns.
+
 **The resource is what the intent record named, assigned or checked by the harness and never
 taken from the model.** For a machine it is the **approved machine entry** of the setup
 (`ARC-15`'s batch), to which the reserved allocation index (`STA-22b`) and, once learned, the
@@ -1746,8 +1749,10 @@ empty (`STA-23`), so the flows are named and distinct, and the screen says which
   access to the balance that this recovery credential belongs to, and the screen names no other
   balance as retired. Old-access retirement stays incomplete while a balance the operator named has no such
   answer; the screen then says that whoever opens the old store may still spend that balance and
-  delete its machines. That no further balance exists is shown as the operator's statement. A new
-  credential undoes no earlier spending or deletion.
+  delete its machines. The harness has no list of the balances the lost phone held, so
+  overall vendor retirement is shown as unknown beyond the ones answered for, with the operator's
+  statement that there are no others where they made it. A new credential undoes no earlier
+  spending or deletion.
 - **Restore** (for a phone that died in hand): the same seed plus sheet re-derives the same
   keys and reuses the old host pin, with no first contact, explicitly presented as non-revoking.
   A prepaid vendor balance needs its vendor recovery credential here too; the credential it mints
