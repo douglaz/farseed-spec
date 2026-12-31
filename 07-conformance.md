@@ -1220,6 +1220,12 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       same origin opened; for an entry without a vendor id or of another origin; when either read,
       each checked alone, gives no such machine, a deleted one or another id; and for any deletion of
       that machine.
+      (i) Open the screen for more time (`SEC-4`). Each opening or renewal sends at most one price
+      question; it carries a maximum of zero and an identity of its own, and it is not counted in
+      (g) and (h). The approval and its request stay as (g) and (h) say, with the approved maximum.
+      No price question is sent: by a timer, by a model, while an extension of that machine is
+      unresolved, or for a machine that (g) or (h) refuses an extension. Lose the answer of a price
+      question: an approved extension is still sent.
       Escaped secret.
 
 ## The channel — `SEC-11`, `CHN-*`
