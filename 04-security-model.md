@@ -281,14 +281,15 @@ that money paid there may be lost under the vendor's terms.
 **Extending and deleting a machine paid from a prepaid vendor balance (`ARC-30`) is authorized
 outside any session.** Each runs as a deterministic flow on the operator's own press, through that
 vendor's typed adapter, with the credential of the balance that paid for the machine (`SEC-5` row
-27). One approval names one machine and is spent by one dispatched request. The setup of that
-machine may be finished or not. The flow MUST act only on a machine whose vendor id this store's own
-create intent brought to the approved entry: by the answer to that request, or by a typed read from
-the same enrolment that names that intent's idempotency identity, durably recorded in both cases
-before it is used. A listing alone, or a mapping imported from a recovery sheet, supplies no target.
+27). One approval names one machine and is spent by the durable intent of its one request, sent or
+not. The setup of that machine may be finished or not. The flow MUST act only on a machine whose
+vendor id this store's own create intent brought to the approved entry: by the answer to that
+request, or by a typed read from the same enrolment that carries that intent's idempotency identity
+or the unique name that the request derived from it, durably recorded in both cases before it is
+used. A machine without either, or a mapping imported from a recovery sheet, supplies no target.
 The flow borrows no session authority, holds no SSH client key, drives no model, and no request of a
 model starts it. `STA-24` holds for both.
-Both approvals restate every mode standing on the machine and its set, as `SEC-14` says. The
+Both approvals restate every mode standing on the machine and its set (`SEC-14`). The
 deletion approval also names the vendor id and says that the machine and everything on it are lost.
 The deletion MUST be refused at dispatch while a session of this store that has not ended holds the
 machine; the operator ends that session first. A store restored from a backup cannot see a session
