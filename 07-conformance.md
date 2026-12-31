@@ -1202,11 +1202,16 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       that arrived. Its own success answer settles it; one that names another machine or does not
       decode, one that says the record of the request has expired, and a failed append do not. The
       operator can dispose of it while no read succeeds.
-      (g) Delete and extend a machine of a finished setup with no session (`SEC-4`): each is sent once
-      under its own approval, also after a reload. Refused with no request: a deletion while a live
-      session holds the machine, one that leaves out a standing mode, one that names another vendor
-      id, either of them for a machine known only from an imported sheet, and either of them when a
-      model asks for it. An extension while a session holds the machine is sent.
+      (g) Delete and extend a machine of a finished setup with no session (`SEC-4`). Count the
+      requests that reach the vendor: one for each approval, also when the store is reopened between
+      the record and the send, and none for the same approval after it was settled. Refused with no
+      request: a deletion while a session of this store holds the machine, one bound after the
+      approval included; either approval without a mode standing on the machine or on another machine
+      of its set; one that names another vendor id; either of them for a machine known only from a
+      listing or an imported sheet; and either of them when a model asks for it for a machine that is
+      otherwise eligible. An extension while a session holds the machine is sent. After an accepted
+      deletion, the machine's duties stay open with a missing row, a failed read and a failed append,
+      and end with the recorded exact read that says deleted.
       Escaped secret.
 
 ## The channel — `SEC-11`, `CHN-*`
