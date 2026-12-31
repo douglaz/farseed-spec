@@ -278,6 +278,29 @@ Where a deposit was opened for the earlier enrolment, its record stays visible, 
 that money paid there may be lost under the vendor's terms.
 `STA-24`'s holds on that vendor's machines and calls stand across a mint.
 
+**Extending and deleting a machine paid from a prepaid vendor balance (`ARC-30`) is authorized
+outside any session.** Each runs as a deterministic flow on the operator's own press, through that
+vendor's typed adapter, with the credential of the balance that paid for the machine (`SEC-5` row
+27). One approval names one machine and is spent by the durable intent of its one request, sent or
+not. The setup of that machine may be finished or not. The flow MUST act only on a machine whose
+vendor id this store's own create intent brought to the approved entry: by the answer to that
+request, or by a typed read from the same enrolment that carries that intent's idempotency identity
+or the unique name that the request derived from it, durably recorded in both cases before it is
+used. A machine without either, or a mapping imported from a recovery sheet, supplies no target.
+The flow borrows no session authority, holds no SSH client key, drives no model, and no request of a
+model starts it. `STA-24` holds for both.
+Both approvals restate every mode standing on the machine and its set (`SEC-14`). The
+deletion approval also names the vendor id and says that the machine and everything on it are lost.
+The deletion MUST be refused at dispatch while a session of this store that has not ended holds the
+machine; the operator ends that session first. A store restored from a backup cannot see a session
+that another device still runs, so there the approval says that work on another device is lost too.
+An extension may go while a session holds the machine: it changes nothing that the session does.
+The vendor's answer to a deletion is not deletion evidence. The flow MAY read that one machine at the
+vendor afterwards, and that vendor's exact read of the same machine under the same enrolment, saying
+that it is deleted, is the deletion evidence once durably recorded (`SEC-5`); a missing row or a
+failed read is none, and the machine's duties stay. The deletion evidence record of `STA-24` remains
+LNVPS's, and abandonment of an unfinished setup remains `ARC-21`'s.
+
 **An Abandon approval MAY also authorize follow-up deletion reads** only for the abandoned
 setup's machines that the abandonment flow itself stopped, as the approval's recorded resource
 dispositions (`ARC-21`) identify them, when the single Abandon card's durably recorded facts
