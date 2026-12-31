@@ -278,6 +278,21 @@ Where a deposit was opened for the earlier enrolment, its record stays visible, 
 that money paid there may be lost under the vendor's terms.
 `STA-24`'s holds on that vendor's machines and calls stand across a mint.
 
+**Extending and deleting a machine paid from a prepaid vendor balance (`ARC-30`) is authorized
+outside any session.** Each runs as a deterministic flow on the operator's own press, through that
+vendor's typed adapter, with the credential of the balance that paid for the machine (`SEC-5` row
+27), under one approval for one machine. The setup of that machine may be finished or not. The flow
+MUST act only on a machine whose vendor id reached the approved entry through this store's own
+create request: by its answer, or by the vendor's own record of exactly that request. A mapping
+imported from a recovery sheet is never enough by itself. It borrows no session authority, holds no
+SSH client key, drives no model, and no request of a model starts it.
+The deletion approval names the machine and its vendor id, says that the machine and everything on it
+are lost, and restates the modes standing on it (`SEC-14`). The deletion MUST be refused while a live
+session holds the machine; the operator ends that session first, or approves the deletion in it. An
+extension may go while a session holds the machine: it changes nothing that the session does there.
+`STA-24` holds for both, and the vendor's answer to a deletion is not deletion evidence. Abandonment
+of an unfinished setup stays `ARC-21`'s.
+
 **An Abandon approval MAY also authorize follow-up deletion reads** only for the abandoned
 setup's machines that the abandonment flow itself stopped, as the approval's recorded resource
 dispositions (`ARC-21`) identify them, when the single Abandon card's durably recorded facts
