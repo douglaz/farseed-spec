@@ -1209,10 +1209,15 @@ an item that tests a mode's conditions or its label is tiered by them like any o
       holds the machine, one bound after the approval included; either approval without a mode
       standing on the machine or on another machine of its set; one that names another vendor id;
       either of them for a machine that the vendor lists without that intent's marks, or that only an
-      imported sheet names; and either of them when a model asks for it for a machine that is
+      imported sheet names, except the extension of (h); and either of them when a model asks for it for a machine that is
       otherwise eligible. An extension while a session holds the machine is sent. After an accepted
       deletion, the machine's duties stay open with a missing row, a failed read and a failed append,
       and end with the recorded exact read that says deleted.
+      (h) Restore from a sheet and open the balance with its recovery credential. An extension of a
+      restored machine is sent once for its approval and names the vendor id of the restored entry.
+      Refused with no request: before the balance is opened; for an entry without a vendor id or of
+      another origin; when either read gives no such machine, a deleted one or another address; and
+      every deletion of that machine.
       Escaped secret.
 
 ## The channel — `SEC-11`, `CHN-*`
