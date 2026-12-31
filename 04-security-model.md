@@ -316,6 +316,20 @@ All else that this section and `STA-24` say of an extension holds, its approved 
 extension changes nothing on the machine and spends only the operator's own balance. The restored id
 gives a deletion, a stop or a reinstall no target, and pins or adopts nothing.
 
+**Asking for the price of an extension is no extension.** It MAY be asked outside any session and
+without an approval, by the vendor's extension request with a maximum cost of zero. This holds only
+at a vendor whose contract guarantees that a maximum of zero is always refused, and that this
+refusal adds no time, starts no machine and charges and reserves nothing. Where the vendor can
+price the request, the refusal gives the amount that an extension needs at that moment.
+The operator's own opening or renewing of the screen for more time starts it, never a timer and
+never a request of a model. At dispatch it goes only when an extension could be sent for that
+machine under the rules above and `STA-24`, with the balance opened and, for a restored machine,
+after its exact read. It always carries the maximum of zero and an idempotency identity that no
+approved request uses. It spends no approval, and a lost answer leaves nothing unresolved. Without
+a price from its answer no approval is offered. The price is approved like any other: only the
+request of that approval can add time, at no more than its maximum. An answer that accepts the
+question breaks the vendor's contract, and the screen says so.
+
 **An Abandon approval MAY also authorize follow-up deletion reads** only for the abandoned
 setup's machines that the abandonment flow itself stopped, as the approval's recorded resource
 dispositions (`ARC-21`) identify them, when the single Abandon card's durably recorded facts
