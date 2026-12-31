@@ -287,8 +287,8 @@ vendor id this store's own create intent brought to the approved entry: by the a
 request, or by a typed read from the same enrolment that carries that intent's idempotency identity
 or the unique name that the request derived from it, durably recorded in both cases before it is
 used. A machine without either, or a mapping imported from a recovery sheet, supplies no target,
-with the one exception for extending stated below. The flow borrows no session authority, holds no SSH client key, drives no model, and no request of a
-model starts it. `STA-24` holds for both.
+with the one exception for extending stated below. The flow borrows no session authority, holds no
+SSH client key, drives no model, and no request of a model starts it. `STA-24` holds for both.
 Both approvals restate every mode standing on the machine and its set (`SEC-14`). The
 deletion approval also names the vendor id and says that the machine and everything on it are lost.
 The deletion MUST be refused at dispatch while a session of this store that has not ended holds the
@@ -305,12 +305,13 @@ LNVPS's, and abandonment of an unfinished setup remains `ARC-21`'s.
 machine is lost when its paid time ends, with money left in the balance. The balance MUST first
 have been opened in this store with its vendor recovery credential (`SEC-5` row 28). The target is
 the vendor machine id that the restored entry records for that vendor and origin (`STA-22b`), and
-only when a typed read of that id under this balance returns the machine, not deleted, with the
-entry's public address. An entry without that id supplies no target. The approval shows the vendor
-id, the address and the end of the paid time from this read, and says that another device may have
-extended the machine too. The same read, made again right before the request, MUST still agree.
-All else that this section and `STA-24` say of an extension holds. An extension changes nothing on
-the machine and spends at most the approved amount of the operator's own balance. The restored id
+only when a typed read of that one id under this balance answers with the same id and does not say
+deleted. The read is made for the approval and again right before the request; an answer that names
+another id, or none, refuses. An entry without that id supplies no target. The approval shows the
+vendor id and the end of the paid time from its read, and says that another device may have
+extended the machine already and that this extension is then paid in addition.
+All else that this section and `STA-24` say of an extension holds, its approved maximum included. An
+extension changes nothing on the machine and spends only the operator's own balance. The restored id
 gives a deletion, a stop or a reinstall no target, and pins or adopts nothing.
 
 **An Abandon approval MAY also authorize follow-up deletion reads** only for the abandoned
