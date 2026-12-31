@@ -307,7 +307,9 @@ have been opened in this store with its vendor recovery credential (`SEC-5` row 
 the vendor machine id that the restored entry records for that vendor and origin (`STA-22b`), and
 only when a typed read of that one id under this balance answers with the same id and does not say
 deleted. The read is made for the approval and again right before the request; an answer that names
-another id, or none, refuses. An entry without that id supplies no target. The approval shows the
+another id, or none, refuses. This holds only at a vendor whose contract answers such a read for
+the machines of that balance alone and never gives a machine id twice; elsewhere, and for an entry
+without that id, there is no target. The approval shows the
 vendor id and the end of the paid time from its read, and says that another device may have
 extended the machine already and that this extension is then paid in addition.
 All else that this section and `STA-24` say of an extension holds, its approved maximum included. An
