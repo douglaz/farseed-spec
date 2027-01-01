@@ -233,13 +233,20 @@ authority** (`SEC-5` row 25): an Ed25519 key derived from the seed at the machin
 - **At create.** Before the create call is dispatched, the browser MUST journal the machine's introduction:
   the route, the authority's public half, the machine entry and an absolute deadline taken from
   `bundle/timing.toml`, set from a measured slowest first boot plus the time to first contact (`CHN-6`'s
-  rule). Harness code composes the user-data through the typed adapter: the authority's private half, the
+  rule). There MAY be one value for each kind of machine: for a dedicated server the time from create to
+  first boot also covers its delivery and installation. The harness MUST take the value of the offer's
+  kind. The deadline does not move when the same order is sent again. The browser MUST NOT send an order, nor
+  ask for a payment for it, when the time left is too short for its machine to start and prove itself; a new
+  approval makes a new order with its own deadline. Where a vendor accepts a time by which the machine must be
+  ready, the order SHOULD carry one before the deadline, so that a machine that comes too late is not bought.
+  Harness code composes the user-data through the typed adapter: the authority's private half, the
   SSH client public key and a first-boot hook. No model supplies or alters any of it. The host private key
   MUST NOT enter user-data.
 - **On the machine.** The hook runs once per instance. The machine generates its own host keys, with image
   keys deleted; the hook signs the Ed25519 host public key with the authority as an OpenSSH host certificate
   whose principal is the machine entry's identifier and whose validity ends no later than the deadline,
-  points sshd at the certificate, and scrubs the authority's private half from cloud-init's artifacts. As in
+  points sshd at the certificate, and scrubs the authority's private half from cloud-init's artifacts, and
+  from the seed file on the machine's own disk where an installer left the user-data there. As in
   `CHN-6`, the scrub is defence in depth and MUST NOT be described as the bound.
 - **First contact.** Through the relay, before client authentication or any other use, the browser MUST
   accept the presented host key only if it comes as a host certificate that verifies under exactly the
